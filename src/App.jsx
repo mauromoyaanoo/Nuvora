@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase, configured } from './supabase'
 import Productos from './Productos.jsx'
+const PANTALLAS = import.meta.glob('./pantallas/*.jsx', { eager: true })
 
 const SECCIONES = [
   { id: 'inicio', nombre: 'Inicio', vacio: 'Aquí verás ventas, costos y utilidad del mes en cuanto registres tu primera venta.' },
@@ -54,6 +55,7 @@ function Panel({ sesion }) {
     addEventListener('hashchange', f); return () => removeEventListener('hashchange', f)
   }, [])
   const sec = SECCIONES.find(s => s.id === id) || SECCIONES[0]
+    const Vista = PANTALLAS['./pantallas/' + sec.id + '.jsx']?.default
 
   return (
     <div className="panel">
@@ -68,7 +70,7 @@ function Panel({ sesion }) {
       </nav>
       <main>
         <h1>{sec.nombre}</h1>
-        {sec.id === 'productos' ? <Productos /> : (
+               {sec.id === 'productos' ? <Productos /> : Vista ? <Vista /> : (
           <>
             <p className="vacio">{sec.vacio}</p>
             <p className="nota">Esta sección se activa en la fase 2.</p>
