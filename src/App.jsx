@@ -55,7 +55,7 @@ function Panel({ sesion }) {
     addEventListener('hashchange', f); return () => removeEventListener('hashchange', f)
   }, [])
   const sec = SECCIONES.find(s => s.id === id) || SECCIONES[0]
-    const Vista = PANTALLAS['./pantallas/' + sec.id + '.jsx']?.default
+      const Vista = PANTALLAS['./pantallas/' + sec.id[0].toUpperCase() + sec.id.slice(1) + '.jsx']?.default
 
   return (
     <div className="panel">
