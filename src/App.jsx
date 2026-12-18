@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { supabase, configured } from './supabase'
+import Productos from './Productos.jsx'
 
 const SECCIONES = [
   { id: 'inicio', nombre: 'Inicio', vacio: 'Aquí verás ventas, costos y utilidad del mes en cuanto registres tu primera venta.' },
   { id: 'ventas', nombre: 'Ventas', vacio: 'Todavía no hay ventas. Registra la primera para ver tu avance.' },
   { id: 'costos', nombre: 'Costos', vacio: 'Sin gastos registrados. Agrega materia prima, envases y transporte para calcular tu margen.' },
-  { id: 'productos', nombre: 'Productos', vacio: 'Tu catálogo está vacío. Agrega un producto con su costo y precio de venta.' },
+  { id: 'productos', nombre: 'Productos', vacio: '' },
   { id: 'clientes', nombre: 'Clientes', vacio: 'Aún no tienes clientes. Sepáralos en hogares y tiendas para dar seguimiento a sus recompras.' },
   { id: 'proyectos', nombre: 'Proyectos', vacio: 'Sin proyectos activos. Crea uno, por ejemplo el lanzamiento de un producto nuevo.' },
   { id: 'agenda', nombre: 'Agenda', vacio: 'No hay eventos. Agenda una entrega, una visita o un cobro.' },
@@ -67,8 +68,12 @@ function Panel({ sesion }) {
       </nav>
       <main>
         <h1>{sec.nombre}</h1>
-        <p className="vacio">{sec.vacio}</p>
-        <p className="nota">Esta sección se activa en la fase 2.</p>
+        {sec.id === 'productos' ? <Productos /> : (
+          <>
+            <p className="vacio">{sec.vacio}</p>
+            <p className="nota">Esta sección se activa en la fase 2.</p>
+          </>
+        )}
       </main>
     </div>
   )
