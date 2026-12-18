@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase, configured } from './supabase'
 import Productos from './Productos.jsx'
+
 const PANTALLAS = import.meta.glob('./pantallas/*.jsx', { eager: true })
 
 const SECCIONES = [
@@ -13,6 +14,26 @@ const SECCIONES = [
   { id: 'agenda', nombre: 'Agenda', vacio: 'No hay eventos. Agenda una entrega, una visita o un cobro.' },
   { id: 'bitacora', nombre: 'Bitácora', vacio: 'Tu bitácora está en blanco. Anota qué hiciste hoy y qué aprendiste.' },
 ]
+
+const ICONOS = {
+  inicio: <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
+  ventas: <path d="m3 17 6-6 4 4 8-8M15 7h6v6" />,
+  costos: <><circle cx="12" cy="12" r="9" /><path d="M12 7v10M15 9.6c0-1-1.3-1.7-3-1.7s-3 .7-3 1.9 1.3 1.6 3 2 3 .8 3 2-1.3 1.9-3 1.9-3-.8-3-1.8" /></>,
+  productos: <path d="m3 7.5 9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9" />,
+  clientes: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.2 2.4 3.5 5.2" /></>,
+  proyectos: <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />,
+  agenda: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
+  bitacora: <path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6zM6 3.5v17M10 8h5M10 12h5" />,
+  salir: <path d="M10 4H6a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 6 20h4M15 8l4 4-4 4M19 12H9" />,
+}
+
+const Icono = ({ n }) => (
+  <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {ICONOS[n]}
+  </svg>
+)
+
+const Chip = ({ n }) => <span className="chip"><Icono n={n} /></span>
 
 const Marca = ({ chica }) => (
   <div className={'marca' + (chica ? ' chica' : '')}>
@@ -48,14 +69,15 @@ function Login() {
   )
 }
 
-function Panel({ sesion }) {
+function Panel() {
   const [id, setId] = useState(() => location.hash.slice(1) || 'inicio')
   useEffect(() => {
     const f = () => setId(location.hash.slice(1) || 'inicio')
     addEventListener('hashchange', f); return () => removeEventListener('hashchange', f)
   }, [])
   const sec = SECCIONES.find(s => s.id === id) || SECCIONES[0]
-      const Vista = PANTALLAS['./pantallas/' + sec.id[0].toUpperCase() + sec.id.slice(1) + '.jsx']?.default
+  const Vista = PANTALLAS['./pantallas/' + sec.id[0].toUpperCase() + sec.id.slice(1) + '.jsx']?.default
+  const salir = () => supabase.auth.signOut()
 
   return (
     <div className="panel">
@@ -63,17 +85,24 @@ function Panel({ sesion }) {
         <Marca chica />
         <ul>
           {SECCIONES.map(s => (
-            <li key={s.id}><a href={'#' + s.id} aria-current={s.id === sec.id ? 'page' : undefined}>{s.nombre}</a></li>
+            <li key={s.id}>
+              <a href={'#' + s.id} aria-current={s.id === sec.id ? 'page' : undefined}>
+                <Chip n={s.id} /><span>{s.nombre}</span>
+              </a>
+            </li>
           ))}
         </ul>
-        <button className="salir" onClick={() => supabase.auth.signOut()}>Cerrar sesión</button>
+        <button className="salir" onClick={salir}><Chip n="salir" />Cerrar sesión</button>
       </nav>
       <main>
-        <h1>{sec.nombre}</h1>
-               {sec.id === 'productos' ? <Productos /> : Vista ? <Vista /> : (
+        <div className="cab">
+          <h1>{sec.nombre}</h1>
+          <button className="salir-m" aria-label="Cerrar sesión" onClick={salir}><Icono n="salir" /></button>
+        </div>
+        {sec.id === 'productos' ? <Productos /> : Vista ? <Vista /> : (
           <>
-            <p className="vacio">{sec.vacio}</p>
-            <p className="nota">Esta sección se activa en la fase 2.</p>
+            <div className="vacio"><Chip n={sec.id} /><p>{sec.vacio}</p></div>
+            <p className="nota">Próximamente.</p>
           </>
         )}
       </main>
@@ -95,5 +124,5 @@ export default function App() {
       <p>Faltan las llaves de Supabase. Copia <code>.env.example</code> a <code>.env</code> y llena las dos variables.</p></div></main>
   )
   if (sesion === undefined) return null
-  return sesion ? <Panel sesion={sesion} /> : <Login />
+  return sesion ? <Panel /> : <Login />
 }
