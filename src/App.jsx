@@ -28,8 +28,8 @@ function Login() {
   async function entrar(e) {
     e.preventDefault()
     setError(''); setCargando(true)
-    const { error } = await supabase.auth.signInWithPassword({ email: correo, password: clave })
-    if (error) setError('Correo o contraseña incorrectos. Revisa los datos e intenta de nuevo.')
+    const { error } = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave })
+    if (error) setError(error.message)
     setCargando(false)
   }
 
