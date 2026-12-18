@@ -1,0 +1,10 @@
+.prod-grupo{border-top:1.5px solid var(--linea);padding:18px 0}
+.prod-grupo h2{font-family:'Source Serif 4',Georgia,serif;font-size:1.3rem;margin:0 0 10px}
+.prod{margin:0;padding:0;list-style:none}
+.prod-fila{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr)) 120px;gap:10px;align-items:end;padding:8px 0}
+.prod-fila label{display:flex;flex-direction:column;font-size:.85rem;color:var(--suave);gap:3px;font-weight:400}
+.prod-fila input,.prod-nuevo input{padding:8px 10px;min-width:0}
+.margen{font-size:.9rem;color:var(--suave);padding-bottom:10px}
+.prod-nuevo{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:28px;padding-top:22px;border-top:1.5px solid var(--linea)}
+.prod-nuevo label{flex:1 1 140px}
+@media (max-width:760px){.prod-fila{grid-template-columns:repeat(3,minmax(0,1fr))}.prod-fila b,.margen{grid-column:1/-1}.margen{padding:0}}
