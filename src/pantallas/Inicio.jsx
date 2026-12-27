@@ -56,7 +56,7 @@ function Grafica({ ventas, desde, hasta }) {
 }
 
 function Resumen({ datos, desde, hasta, hoy, mes }) {
-  const [ventas, gastos, productos] = datos
+  const [ventas, gastos, productos, pedidos] = datos
   const periodo = ventas.filter(v => v.fecha>=desde && v.fecha<=hasta)
   const hoyVentas = ventas.filter(v => v.fecha===hoy)
   const delMes = ventas.filter(v => v.fecha>=mes && v.fecha<=hoy)
@@ -70,7 +70,7 @@ function Resumen({ datos, desde, hasta, hoy, mes }) {
     ['Utilidad estimada',faltan ? 'Sin calcular' : pesos(suma(periodo)-costo-gasto),faltan ? 'Faltan costos de producto' : 'Del periodo seleccionado'],
     ['Gastos del periodo',pesos(gasto),gastos.length+' registros'],
     ['Productos disponibles',productos.filter(p=>p.stock>0).length,'Presentaciones con existencias'],
-    ['Pedidos pendientes','—','Próximamente'],
+    ['Pedidos pendientes',pedidos.filter(p=>p.estado!=='Entregado').length,'Pendientes y solicitados'],
   ]
   return <>
     <div className="indicadores">
@@ -115,6 +115,7 @@ export default function Inicio() {
       leer('ventas','id,fecha,total,cantidad,producto_id',desde<mes?desde:mes,hasta>hoy?hasta:hoy),
       leer('costos','monto',desde,hasta),
       leer('productos','id,costo,stock'),
+      leer('pedidos','estado'),
     ]).then(filas=>{ if (!activo) return
       const datos = anterior.current
       if (datos?.desde===desde && datos.hasta===hasta && datos.hoy===hoy) {
@@ -139,7 +140,7 @@ export default function Inicio() {
     </div>}
     <div className="atajos">
       <a href="#ventas">＋ Nueva venta</a><a href="#productos">Agregar producto</a>
-      <a href="#pedidos">Crear pedido · Próximamente</a>
+      <a href="#pedidos">Crear pedido</a>
       <a href="#compras">Registrar compras</a><a href="#costos">Registrar un gasto</a>
     </div>
     {aviso && <a role="status" href="#ventas" style={{color:'var(--texto)'}}>{aviso} · Ver ventas</a>}

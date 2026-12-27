@@ -254,3 +254,13 @@ nav .marca.chica{align-self:flex-start;margin-inline:0}
   .envases>div{grid-template-columns:48px 1fr auto;align-items:center}
   .comprobante header strong{flex-basis:100%}
 }
+
+.pedidos .pedido-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));align-items:center;margin:16px 0;gap:16px}
+.pedido-grid span{display:grid;color:var(--suave)}
+.pedido-grid span b{color:var(--texto)}
+.pedidos fieldset{min-width:0;border:1px solid var(--linea);border-radius:16px;padding:16px;margin:16px 0}
+.pedidos .periodos{display:flex;flex-wrap:wrap}
+.pedidos footer form{display:flex;gap:8px;min-width:0}
+.pedidos footer input{max-width:160px}
+.pedidos .comprobante header{margin:12px 0}
+@media(max-width:600px){.pedidos .pedido-grid{grid-template-columns:minmax(0,1fr)}}
