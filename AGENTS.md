@@ -55,3 +55,12 @@ No tienes acceso a Supabase. Si una función requiere tablas nuevas o cambios, n
 - Si el despliegue en GitHub Actions falla, pídeme una captura del error y corrígelo.
 - Crea siempre las pantallas nuevas en `src/pantallas/Nombre.jsx`.
 - Nunca pidas ni guardes en el código contraseñas ni llaves `secret` o `service_role`.
+
+## Ahorro de uso
+
+- Abre solo los archivos que la tarea menciona o que sean estrictamente necesarios. No explores todo el repo.
+- No hagas refactors, mejoras extra ni cambios que no pedí.
+- No reescribas archivos completos si basta cambiar unas líneas.
+- No pruebes ni verifiques de más. Haz el cambio, revisa lo mínimo y termina.
+- Responde corto. Al terminar, resume en máximo 3 líneas.
+- Si la petición es muy grande, divídela y hazme primero solo la primera parte.
