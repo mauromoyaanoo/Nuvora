@@ -24,9 +24,9 @@ async function resumenMensual() {
   }
 }
 
-export default function Costos() {
+export default function Costos({ compra }) {
   const [datos, setDatos] = useState(null)
-  const [f, setF] = useState(nuevo)
+  const [f, setF] = useState(() => compra ? { ...nuevo(), concepto: 'Compra de ' } : nuevo())
   const [error, setError] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [borrar, setBorrar] = useState(null)
@@ -68,7 +68,7 @@ export default function Costos() {
 
   function agregar(e) {
     e.preventDefault()
-    if (!f.concepto.trim()) return setError('Escribe el concepto del gasto.')
+    if (!f.concepto.trim() || (compra && f.concepto.trim() === 'Compra de')) return setError('Escribe el concepto del gasto.')
     guardar(supabase.from('costos').insert({
       ...f, concepto: f.concepto.trim(), monto: Number(f.monto), notas: f.notas.trim() || null,
     }), true)
@@ -95,6 +95,7 @@ export default function Costos() {
         </div>
       </section>
 
+      {compra && <p className="nota">La compra se registra como gasto. No cambia las existencias del inventario.</p>}
       <form className="prod-nuevo" onSubmit={agregar} style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', alignItems: 'end' }}>
         <label>Fecha<input disabled={ocupado} type="date" required value={f.fecha} onChange={set('fecha')} /></label>
         <label>Concepto<input disabled={ocupado} required value={f.concepto} onChange={set('concepto')} /></label>
@@ -105,7 +106,7 @@ export default function Costos() {
         </label>
         <label>Monto ($)<input disabled={ocupado} type="number" required min="0.01" step="0.01" inputMode="decimal" value={f.monto} onChange={set('monto')} /></label>
         <label>Notas (opcional)<input disabled={ocupado} value={f.notas} onChange={set('notas')} /></label>
-        <button disabled={ocupado}>Registrar gasto</button>
+        <button disabled={ocupado}>{compra ? 'Registrar compra' : 'Registrar gasto'}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
 

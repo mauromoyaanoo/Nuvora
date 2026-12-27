@@ -5,10 +5,11 @@ import Productos from './Productos.jsx'
 const PANTALLAS = import.meta.glob('./pantallas/*.jsx', { eager: true })
 
 const SECCIONES = [
-  { id: 'inicio', nombre: 'Inicio', vacio: 'Aquí verás ventas, costos y utilidad del mes en cuanto registres tu primera venta.' },
+  { id: 'inicio', nombre: 'Dashboard' },
   { id: 'ventas', nombre: 'Ventas', vacio: 'Todavía no hay ventas. Registra la primera para ver tu avance.' },
+  { id: 'productos', nombre: 'Inventario' },
+  { id: 'pedidos', nombre: 'Pedidos', vacio: 'Aquí podrás crear pedidos y consultar los que falten por entregar.' },
   { id: 'costos', nombre: 'Costos', vacio: 'Sin gastos registrados. Agrega materia prima, envases y transporte para calcular tu margen.' },
-  { id: 'productos', nombre: 'Productos', vacio: '' },
   { id: 'clientes', nombre: 'Clientes', vacio: 'Aún no tienes clientes. Sepáralos en hogares y tiendas para dar seguimiento a sus recompras.' },
   { id: 'proyectos', nombre: 'Proyectos', vacio: 'Sin proyectos activos. Crea uno, por ejemplo el lanzamiento de un producto nuevo.' },
   { id: 'agenda', nombre: 'Agenda', vacio: 'No hay eventos. Agenda una entrega, una visita o un cobro.' },
@@ -16,6 +17,7 @@ const SECCIONES = [
 ]
 
 const ICONOS = {
+  pedidos: <path d="M5 7h14l1 14H4L5 7zm4 0V5a3 3 0 0 1 6 0v2M9 13l2 2 4-4" />,
   inicio: <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
   ventas: <path d="m3 17 6-6 4 4 8-8M15 7h6v6" />,
   costos: <><circle cx="12" cy="12" r="9" /><path d="M12 7v10M15 9.6c0-1-1.3-1.7-3-1.7s-3 .7-3 1.9 1.3 1.6 3 2 3 .8 3 2-1.3 1.9-3 1.9-3-.8-3-1.8" /></>,
@@ -78,7 +80,8 @@ function Panel() {
     const f = () => setId(location.hash.slice(1) || 'inicio')
     addEventListener('hashchange', f); return () => removeEventListener('hashchange', f)
   }, [])
-  const sec = SECCIONES.find(s => s.id === id) || SECCIONES[0]
+  const destino = { dashboard: 'inicio', inventario: 'productos', compras: 'costos' }[id] || id
+  const sec = SECCIONES.find(s => s.id === destino) || SECCIONES[0]
   const Vista = PANTALLAS['./pantallas/' + sec.id[0].toUpperCase() + sec.id.slice(1) + '.jsx']?.default
   const salir = () => supabase.auth.signOut()
 
@@ -89,6 +92,8 @@ function Panel() {
         <ul>
           {SECCIONES.map(s => (
             <li key={s.id}>
+              {s.id === 'inicio' && <span className="grupo-nav">General</span>}
+              {s.id === 'costos' && <span className="grupo-nav">Gestión</span>}
               <a href={'#' + s.id} aria-current={s.id === sec.id ? 'page' : undefined}>
                 <Chip n={s.id} /><span>{s.nombre}</span>
               </a>
@@ -102,7 +107,7 @@ function Panel() {
           <h1>{sec.nombre}</h1>
           <button className="salir-m" aria-label="Cerrar sesión" onClick={salir}><Icono n="salir" /></button>
         </div>
-        {sec.id === 'productos' ? <Productos /> : Vista ? <Vista /> : (
+        {sec.id === 'productos' ? <Productos /> : Vista ? <Vista key={id} compra={id === 'compras'} /> : (
           <>
             <div className="vacio"><Chip n={sec.id} /><p>{sec.vacio}</p></div>
             <p className="nota">Próximamente.</p>
