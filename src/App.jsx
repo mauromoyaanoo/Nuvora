@@ -11,6 +11,7 @@ const SECCIONES = [
   { id: 'pedidos', nombre: 'Pedidos', vacio: 'Aquí podrás crear pedidos y consultar los que falten por entregar.' },
   { id: 'costos', nombre: 'Costos', vacio: 'Sin gastos registrados. Agrega materia prima, envases y transporte para calcular tu margen.' },
   { id: 'clientes', nombre: 'Clientes', vacio: 'Aún no tienes clientes. Sepáralos en hogares y tiendas para dar seguimiento a sus recompras.' },
+  { id: 'proveedores', nombre: 'Proveedores' },
   { id: 'proyectos', nombre: 'Proyectos', vacio: 'Sin proyectos activos. Crea uno, por ejemplo el lanzamiento de un producto nuevo.' },
   { id: 'agenda', nombre: 'Agenda', vacio: 'No hay eventos. Agenda una entrega, una visita o un cobro.' },
   { id: 'bitacora', nombre: 'Bitácora', vacio: 'Tu bitácora está en blanco. Anota qué hiciste hoy y qué aprendiste.' },
@@ -23,6 +24,7 @@ const ICONOS = {
   costos: <><circle cx="12" cy="12" r="9" /><path d="M12 7v10M15 9.6c0-1-1.3-1.7-3-1.7s-3 .7-3 1.9 1.3 1.6 3 2 3 .8 3 2-1.3 1.9-3 1.9-3-.8-3-1.8" /></>,
   productos: <path d="m3 7.5 9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9" />,
   clientes: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.2 2.4 3.5 5.2" /></>,
+  proveedores: <><path d="M2 17V5h12v12H8M14 9h4l4 5v3h-2M14 17h2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></>,
   proyectos: <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />,
   agenda: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
   bitacora: <path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6zM6 3.5v17M10 8h5M10 12h5" />,
@@ -88,8 +90,8 @@ function Panel() {
 
   const grupos = [
     ['General', SECCIONES.slice(0, 4)],
-    ['Gestión', SECCIONES.slice(4, 6)],
-    ['Organización', SECCIONES.slice(6)]
+    ['Gestión', SECCIONES.slice(4, 7)],
+    ['Organización', SECCIONES.slice(7)]
   ]
   const grupo = grupos.find(([, items]) => items.includes(sec))[0]
   const enlaces = ([titulo, items]) => (

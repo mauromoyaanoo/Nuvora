@@ -119,7 +119,7 @@ export default function Costos({ compra }) {
               <strong>{mxn(g.monto)}</strong>
             </div>
             <p className="nota" style={{ margin: '4px 0 0' }}>{g.fecha} · {titulo(g.categoria)}</p>
-            {g.notas && <p className="nota">{g.notas}</p>}
+            {g.notas && <p className="nota" style={{whiteSpace:'pre-line'}}>{g.notas}</p>}
             <div style={{ marginTop: 10 }}>
               {borrar === g.id ? (
                 <>
