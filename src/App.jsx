@@ -81,14 +81,18 @@ function Login() {
 function Panel() {
   const menu = useRef(null)
   const inicio = useRef(null)
+  function abrirMenu() {
+    menu.current.showModal()
+    menu.current.scrollTop = 0
+  }
   function deslizar(e) {
     const punto = inicio.current
-    inicio.current = null
     if (!punto || !matchMedia('(max-width:760px)').matches) return
     const fin = e.changedTouches[0]
     const dx = fin.clientX - punto.clientX
-    if (Math.abs(dx) < Math.max(64, 2 * Math.abs(fin.clientY - punto.clientY))) return
-    if (dx < 0 && !menu.current.open) menu.current.showModal()
+    if (Math.abs(dx) < Math.max(40, 1.4 * Math.abs(fin.clientY - punto.clientY))) return
+    inicio.current = null
+    if (dx < 0 && !menu.current.open) abrirMenu()
     if (dx > 0) menu.current.close()
   }
   const [id, setId] = useState(() => matchMedia('(max-width:760px)').matches ? 'hoy' : location.hash.slice(1) || 'hoy')
@@ -124,21 +128,24 @@ function Panel() {
   return (
     <div className="panel" onTouchStart={e => {
       inicio.current = e.touches.length === 1 && !e.target.closest('input,select,textarea') ? e.touches[0] : null
-    }} onTouchEnd={deslizar}>
+    }} onTouchMove={deslizar} onTouchEnd={deslizar} onTouchCancel={() => { inicio.current = null }}>
       <nav aria-label="Secciones">
         <Marca chica />
         <ul>{grupos.map(enlaces)}</ul>
         <button className="salir" onClick={salir}><Chip n="salir" />Cerrar sesión</button>
       </nav>
       <dialog ref={menu} aria-label="Secciones" onClick={e => { if (e.target === menu.current && e.clientX < menu.current.getBoundingClientRect().left) menu.current.close() }}>
-        <form method="dialog"><button className="secundario">Cerrar</button></form>
+        <form method="dialog" className="perfil-menu">
+          <div><Marca chica /><strong>Mauro</strong></div>
+          <button className="secundario" aria-label="Cerrar menú">✕</button>
+        </form>
         <ul>{grupos.map(enlaces)}</ul>
         <button className="salir" onClick={salir}><Chip n="salir" />Cerrar sesión</button>
       </dialog>
       <main>
         <div className="cab">
           {sec.id === 'hoy' ? <h1><Marca chica /></h1> : <div><span className="grupo-nav">{grupo}</span><h1>{sec.nombre}</h1></div>}
-          <button className="salir-m" aria-haspopup="dialog" onClick={() => menu.current.showModal()}>☰ Menú</button>
+          <button className="salir-m" aria-haspopup="dialog" onClick={abrirMenu}>☰ Menú</button>
         </div>
         {sec.id === 'productos' ? <Productos /> : Vista ? <Vista key={id} pagina={sec.id} compra={id === 'compras'} /> : (
           <>
