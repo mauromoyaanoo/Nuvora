@@ -38,38 +38,39 @@ nav,.login form,.aviso,.vacio,.prod-grupo,.prod-nuevo{
 @media (prefers-reduced-motion:no-preference){
   .entrada{
     display:grid;place-items:center;position:fixed;inset:0;z-index:20;overflow:hidden;
-    background:radial-gradient(ellipse at 50% 40%,#28647b,#102d48 80%);
+    background:var(--fondo);color:var(--texto);
     animation:revelar 3.2s both
   }
   .entrada img{width:min(50vw,36vh,320px);position:relative;grid-area:1/1}
-  .lluvia{animation-name:revelar}
+  .entrada img{filter:brightness(.2)}
+  @media(prefers-color-scheme:dark){.entrada img{filter:brightness(.9)}}
   .lluvia img{animation:gota 3.2s both}
   .lluvia i{position:absolute;top:56%;left:50%;width:40vmin;height:12vmin;
-    border:2px solid #acf1ff99;border-radius:50%;box-shadow:0 0 18px #8bdbef55,inset 0 0 12px #8bdbef44;
+    border:1px solid currentColor;border-radius:50%;
     animation:anillo 1.6s .92s both}
   .lluvia i:nth-child(2){animation-delay:1.13s}
   .lluvia i:nth-child(3){animation-delay:1.35s}
   .mar{animation:retirada 3s both}
-  .mar svg{position:absolute;width:200%;height:125%;left:0;bottom:-12%;fill:#5597b1;
+  .mar svg{position:absolute;width:200%;height:125%;left:0;bottom:-12%;fill:currentColor;opacity:.055;
     animation:marea 2.8s ease-in-out both}
-  .mar svg:nth-child(2){fill:#34738f;animation-delay:.22s;transform:scaleX(-1)}
-  .mar svg:nth-child(3){fill:#183e59;animation-delay:.46s}
+  .mar svg:nth-child(2){opacity:.075;animation-delay:.22s;transform:scaleX(-1)}
+  .mar svg:nth-child(3){opacity:.09;animation-delay:.46s}
   .mar img{width:min(32vw,24vh,200px);animation:flotar 2.7s both}
   .login form,.panel main,.panel nav{animation:aparecer 1s 2.1s backwards}
   .login:focus-within .entrada{display:none}
   .login form:focus-within{animation:none}
 }
 @keyframes gota{
-  0%{opacity:0;transform:translateY(-45vh) scale(.25, .5)}
-  15%{opacity:1;transform:translateY(-22vh) scale(.64,.84);animation-timing-function:ease-in}
-  31%{transform:translateY(2vh) scale(.8,.66)}
+  0%{opacity:0;transform:translateY(-20vh) scale(.62)}
+  15%{opacity:1;transform:translateY(-12vh) scale(.77);animation-timing-function:ease-in}
+  31%{transform:translateY(2vh) scale(.9,.85)}
   41%{transform:translateY(-4vh) scale(.94,1)}
   63%{opacity:1;transform:translateY(-3vh) scale(1)}
-  100%{opacity:0;transform:scale(7)}
+  100%{opacity:0;transform:scale(1.45)}
 }
 @keyframes anillo{
   from{opacity:0;transform:translate(-50%,-50%) scale(.1)}
-  18%{opacity:1}
+  18%{opacity:.24}
   to{opacity:0;transform:translate(-50%,-50%) scale(4)}
 }
 @keyframes revelar{
@@ -83,13 +84,13 @@ nav,.login form,.aviso,.vacio,.prod-grupo,.prod-nuevo{
 }
 @keyframes flotar{
   0%{opacity:0;transform:translateY(25vh) scale(.4)}
-  45%{opacity:1;transform:translateY(-9vh) rotate(-6deg)}
+  45%{opacity:1;transform:translateY(-9vh) rotate(-2deg)}
   68%{opacity:1;transform:translateY(-4vh)}
   to{opacity:0;transform:translateY(15vh) scale(.6)}
 }
 @keyframes retirada{
-  0%,65%{transform:translateY(0);border-radius:0}
-  to{transform:translateY(110%);border-radius:60% 40% 0 0;visibility:hidden}
+  0%,65%{transform:translateY(0);opacity:1}
+  to{transform:translateY(12%);opacity:0;visibility:hidden}
 }
 @keyframes aparecer{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 
@@ -166,7 +167,7 @@ main{--columnas:3;--alta:4;--categorias:5}
   :root{--espacio:16px;--reserva:calc(24px + env(safe-area-inset-bottom));scroll-padding-bottom:var(--reserva)}
   .panel{grid-template-columns:minmax(0,1fr);padding: max(16px,env(safe-area-inset-top)) 16px var(--reserva)}
   nav{display:none}
-  .salir-m{display:block;background:var(--campo);color:var(--texto);border:1px solid var(--borde)}
+  .salir-m{display:block;order:-1;background:var(--campo);color:var(--texto);border:1px solid var(--borde)}
   .cab h1{font-size:1.8rem}
   main,.prod-nuevo{--columnas:1;--alta:1;--categorias:1}
   .prod-fila{grid-template-columns:minmax(0,1fr)!important}
@@ -300,11 +301,11 @@ nav li+li{border-top:1px solid var(--borde);margin-top:8px}
 }
 
 .cab h1 .marca.chica{width:clamp(112px,38vw,152px)}
-dialog[open]{margin:0 0 0 auto;width:min(88vw,360px);height:100dvh;max-height:100dvh;
-  border-radius:24px 0 0 24px;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+dialog[open]{margin:0 auto 0 0;width:min(88vw,360px);height:100dvh;max-height:100dvh;
+  border-radius:0 24px 24px 0;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
   background:var(--fondo);overflow-y:auto;overscroll-behavior:contain;animation:abrirMenu .25s ease-out}
 body:has(dialog[open]){overflow:hidden}
-@keyframes abrirMenu{from{transform:translateX(100%)}}
+@keyframes abrirMenu{from{transform:translateX(-100%)}}
 dialog .salir{margin-top:16px}
 .hoy p,.hoy h2{margin:0}
 .hoy header h2{font-size:clamp(1.6rem,4vw,2.1rem);letter-spacing:-.025em;margin:4px 0}

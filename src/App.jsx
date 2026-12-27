@@ -55,7 +55,7 @@ const Marca = ({ chica }) => {
 function Entrada({ ola = false }) {
   return <div aria-hidden="true" className={ola ? 'entrada mar' : 'entrada lluvia'}>
     {ola ? [0,1,2].map(i => <svg key={i} viewBox="0 0 1200 240" preserveAspectRatio="none">
-      <path d="M0 110 Q150 0 300 110 T600 110 T900 110 T1200 110 V240 H0Z"/>
+      <path d="M0 110 Q150 62 300 110 T600 110 T900 110 T1200 110 V240 H0Z"/>
     </svg>) : <><i/><i/><i/></>}
     <img src="./NUVORA_gota_blanco.png" alt="" />
   </div>
@@ -103,8 +103,8 @@ function Panel() {
     const dx = fin.clientX - punto.clientX
     if (Math.abs(dx) < Math.max(40, 1.4 * Math.abs(fin.clientY - punto.clientY))) return
     inicio.current = null
-    if (dx < 0 && !menu.current.open) abrirMenu()
-    if (dx > 0) menu.current.close()
+    if (dx > 0 && !menu.current.open) abrirMenu()
+    if (dx < 0) menu.current.close()
   }
   const movil = () => matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1024px)').matches
   const [id, setId] = useState(() => movil() ? 'hoy' : location.hash.slice(1) || 'hoy')
@@ -160,7 +160,7 @@ function Panel() {
         <ul>{grupos.map(enlaces)}</ul>
         <button className="salir" onClick={salir}><Chip n="salir" />Cerrar sesión</button>
       </nav>
-      <dialog ref={menu} aria-label="Secciones" onClick={e => { if (e.target === menu.current && e.clientX < menu.current.getBoundingClientRect().left) menu.current.close() }}>
+      <dialog ref={menu} aria-label="Secciones" onClick={e => { if (e.target === menu.current && e.clientX > menu.current.getBoundingClientRect().right) menu.current.close() }}>
         <form method="dialog" className="perfil-menu">
           <div><Marca chica /><strong>Mauro</strong></div>
           <button className="secundario" aria-label="Cerrar menú">✕</button>
