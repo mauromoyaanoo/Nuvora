@@ -37,62 +37,34 @@ nav,.login form,.aviso,.vacio,.prod-grupo,.prod-nuevo{
 .entrada{display:none}
 @media (prefers-reduced-motion:no-preference){
   .entrada{
-    display:grid;place-items:center;position:fixed;inset:0;z-index:20;overflow:hidden;
-    background:var(--fondo);color:var(--texto);
-    animation:revelar 3.2s both
+    position:fixed;inset:0;z-index:20;display:grid;place-items:center;
+    background:var(--fondo);animation:despedir 3.2s ease-in-out both
   }
-  .entrada img{width:min(50vw,36vh,320px);position:relative;grid-area:1/1}
-  .entrada img{filter:brightness(.2)}
-  @media(prefers-color-scheme:dark){.entrada img{filter:brightness(.9)}}
-  .lluvia img{animation:gota 3.2s both}
-  .lluvia i{position:absolute;top:56%;left:50%;width:40vmin;height:12vmin;
-    border:1px solid currentColor;border-radius:50%;
-    animation:anillo 1.6s .92s both}
-  .lluvia i:nth-child(2){animation-delay:1.13s}
-  .lluvia i:nth-child(3){animation-delay:1.35s}
-  .mar{animation:retirada 3s both}
-  .mar svg{position:absolute;width:200%;height:125%;left:0;bottom:-12%;fill:currentColor;opacity:.055;
-    animation:marea 2.8s ease-in-out both}
-  .mar svg:nth-child(2){opacity:.075;animation-delay:.22s;transform:scaleX(-1)}
-  .mar svg:nth-child(3){opacity:.09;animation-delay:.46s}
-  .mar img{width:min(32vw,24vh,200px);animation:flotar 2.7s both}
-  .login form,.panel main,.panel nav{animation:aparecer 1s 2.1s backwards}
+  .entrada .marca.chica{width:min(73vw,420px);animation:firma 1.85s cubic-bezier(.22,.7,.18,1) both}
+  .login .entrada .marca.chica{
+    -webkit-mask-image:linear-gradient(90deg,#000 42%,transparent 58%);
+    mask-image:linear-gradient(90deg,#000 42%,transparent 58%);
+    -webkit-mask-size:250% 100%;mask-size:250% 100%;
+    animation:firma 1.85s ease-out both,trazo 1.7s .1s ease-in-out both
+  }
+  .panel .entrada{animation-duration:2.9s}
+  .panel .entrada .marca.chica{animation:bienvenida 2.8s ease-in-out both}
+  .login form,.panel main,.panel nav{animation:presentar .85s 2s backwards}
   .login:focus-within .entrada{display:none}
   .login form:focus-within{animation:none}
 }
-@keyframes gota{
-  0%{opacity:0;transform:translateY(-20vh) scale(.62)}
-  15%{opacity:1;transform:translateY(-12vh) scale(.77);animation-timing-function:ease-in}
-  31%{transform:translateY(2vh) scale(.9,.85)}
-  41%{transform:translateY(-4vh) scale(.94,1)}
-  63%{opacity:1;transform:translateY(-3vh) scale(1)}
-  100%{opacity:0;transform:scale(1.45)}
+@keyframes trazo{
+  from{-webkit-mask-position:100% 0;mask-position:100% 0}
+  to{-webkit-mask-position:0 0;mask-position:0 0}
 }
-@keyframes anillo{
-  from{opacity:0;transform:translate(-50%,-50%) scale(.1)}
-  18%{opacity:.24}
-  to{opacity:0;transform:translate(-50%,-50%) scale(4)}
+@keyframes firma{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes bienvenida{
+  0%{opacity:0;transform:scale(.96)}
+  40%,72%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:translateY(-12px)}
 }
-@keyframes revelar{
-  0%,68%{opacity:1}
-  100%{opacity:0;visibility:hidden}
-}
-@keyframes marea{
-  from{translate:0 65%}
-  55%{translate:-25% -18%}
-  to{translate:-50% 55%}
-}
-@keyframes flotar{
-  0%{opacity:0;transform:translateY(25vh) scale(.4)}
-  45%{opacity:1;transform:translateY(-9vh) rotate(-2deg)}
-  68%{opacity:1;transform:translateY(-4vh)}
-  to{opacity:0;transform:translateY(15vh) scale(.6)}
-}
-@keyframes retirada{
-  0%,65%{transform:translateY(0);opacity:1}
-  to{transform:translateY(12%);opacity:0;visibility:hidden}
-}
-@keyframes aparecer{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes despedir{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes presentar{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 .login{min-height:100vh;grid-template-columns:minmax(0,1fr);display:grid;place-items:center;padding:24px}
 .login form,.aviso{width:min(400px,100%);display:flex;flex-direction:column;gap:16px}
@@ -301,7 +273,7 @@ nav li+li{border-top:1px solid var(--borde);margin-top:8px}
 }
 
 .cab h1 .marca.chica{width:clamp(112px,38vw,152px)}
-dialog[open]{margin:0 auto 0 0;width:min(88vw,360px);height:100dvh;max-height:100dvh;
+dialog[open]{inset:0 auto 0 0;margin:0;width:min(88vw,360px);height:100dvh;max-height:100dvh;
   border-radius:0 24px 24px 0;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
   background:var(--fondo);overflow-y:auto;overscroll-behavior:contain;animation:abrirMenu .25s ease-out}
 body:has(dialog[open]){overflow:hidden}

@@ -52,13 +52,8 @@ const Marca = ({ chica }) => {
   )
 }
 
-function Entrada({ ola = false }) {
-  return <div aria-hidden="true" className={ola ? 'entrada mar' : 'entrada lluvia'}>
-    {ola ? [0,1,2].map(i => <svg key={i} viewBox="0 0 1200 240" preserveAspectRatio="none">
-      <path d="M0 110 Q150 62 300 110 T600 110 T900 110 T1200 110 V240 H0Z"/>
-    </svg>) : <><i/><i/><i/></>}
-    <img src="./NUVORA_gota_blanco.png" alt="" />
-  </div>
+function Entrada() {
+  return <div aria-hidden="true" className="entrada"><Marca chica /></div>
 }
 
 function Login() {
@@ -103,8 +98,8 @@ function Panel() {
     const dx = fin.clientX - punto.clientX
     if (Math.abs(dx) < Math.max(40, 1.4 * Math.abs(fin.clientY - punto.clientY))) return
     inicio.current = null
-    if (dx > 0 && !menu.current.open) abrirMenu()
-    if (dx < 0) menu.current.close()
+    if (!menu.current.open) abrirMenu()
+    else if (dx < 0) menu.current.close()
   }
   const movil = () => matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1024px)').matches
   const [id, setId] = useState(() => movil() ? 'hoy' : location.hash.slice(1) || 'hoy')
@@ -154,7 +149,7 @@ function Panel() {
     <div className="panel" onTouchStart={e => {
       inicio.current = e.touches.length === 1 && !e.target.closest('input,select,textarea') ? e.touches[0] : null
     }} onTouchMove={deslizar} onTouchEnd={deslizar} onTouchCancel={() => { inicio.current = null }}>
-      <Entrada ola />
+      <Entrada />
       <nav aria-label="Secciones">
         <Marca chica />
         <ul>{grupos.map(enlaces)}</ul>
@@ -170,8 +165,8 @@ function Panel() {
       </dialog>
       <main>
         <div className="cab">
-          {sec.id === 'hoy' ? <h1 className="titulo-hoy"><Marca chica /><span>Hoy</span></h1> : <div><span className="grupo-nav">{grupo}</span><h1>{sec.nombre}</h1></div>}
           <button className="salir-m" aria-haspopup="dialog" onClick={abrirMenu}>☰ Menú</button>
+          {sec.id === 'hoy' ? <h1 className="titulo-hoy"><Marca chica /><span>Hoy</span></h1> : <div><span className="grupo-nav">{grupo}</span><h1>{sec.nombre}</h1></div>}
         </div>
         {sec.id === 'productos' ? <Productos /> : Vista ? <Vista key={id} pagina={sec.id} compra={id === 'compras'} /> : (
           <>
