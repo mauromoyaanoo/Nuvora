@@ -11,7 +11,7 @@ function Fila({ p, onSaved }) {
     if (nuevo === p[k]) return
     const { error } = await supabase.from('productos').update({ [k]: nuevo }).eq('id', p.id)
     if (error) setError('No se guardó: ' + error.message)
-    else { setError(''); onSaved({ ...p, [k]: nuevo }) }
+    else { setError(''); onSaved({ id:p.id, [k]: nuevo }) }
   }
 
   const margen = v.costo !== '' && Number(v.precio) > 0
@@ -35,6 +35,9 @@ function Fila({ p, onSaved }) {
 }
 
 export default function Productos() {
+  const [buscar, buscarPor] = useState('')
+  const [estado, filtrar] = useState('')
+  const [tam, elegir] = useState('')
   const [lista, setLista] = useState(null)
   const [error, setError] = useState('')
   const [nuevo, setNuevo] = useState({ nombre: '', presentacion: '', precio: '' })
@@ -51,29 +54,28 @@ export default function Productos() {
       .insert({ nombre: nuevo.nombre.trim(), presentacion: nuevo.presentacion.trim(), precio: Number(nuevo.precio || 0) })
       .select().single()
     if (error) setError(error.message)
-    else { setError(''); setLista([...lista, data]); setNuevo({ nombre: '', presentacion: '', precio: '' }) }
+    else { setError(''); setLista([...lista, data]); buscarPor(''); elegir(''); filtrar(''); setNuevo({ nombre: '', presentacion: '', precio: '' }) }
   }
 
   if (error && !lista) return <p className="error" role="alert">{error}</p>
   if (!lista) return <p className="nota">Cargando productos…</p>
 
-  const grupos = {}
-  lista.forEach(p => { (grupos[p.nombre] ||= []).push(p) })
-  const orden = (a, b) => parseFloat(a.presentacion) - parseFloat(b.presentacion)
+  const normal = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+  const visibles = lista.filter(p => normal(p.nombre).includes(normal(buscar)) &&
+    (!tam || p.presentacion===tam) && (!estado || (estado==='con' ? p.stock>0 : p.stock<=0)))
+  const grupos = Object.create(null)
+  visibles.forEach(p => { (grupos[p.nombre] ||= []).push(p) })
+  const piezas = filas => filas.reduce((s,p)=>s+Number(p.stock),0).toLocaleString('es-MX')
+  const litros = filas => filas.reduce((s,p)=>s+p.stock*parseFloat(p.presentacion),0).toLocaleString('es-MX')
 
   return (
-    <>
-      <p className="nota">Cambia precio, costo o stock y se guarda solo al salir del campo.</p>
-      {Object.entries(grupos).map(([nombre, items]) => (
-        <section className="prod-grupo" key={nombre}>
-          <h2>{nombre}</h2>
-          <ul className="prod">
-            {items.sort(orden).map(p => (
-              <Fila key={p.id} p={p} onSaved={u => setLista(lista.map(x => x.id === u.id ? u : x))} />
-            ))}
-          </ul>
-        </section>
-      ))}
+    <div className="operacion">
+      <header><h2>Inventario físico</h2><span className="nota">{Object.keys(grupos).length} productos · {visibles.length} presentaciones</span></header>
+      <div className="indicadores">
+        <article className="prod-grupo"><h2>Unidades en existencia</h2><strong>{piezas(visibles)}</strong></article>
+        <article className="prod-grupo"><h2>Volumen disponible</h2><strong>{litros(visibles)} L</strong></article>
+        <article className="prod-grupo"><h2>Presentaciones agotadas</h2><strong>{visibles.filter(p=>p.stock<=0).length}</strong></article>
+      </div>
       <form className="prod-nuevo" onSubmit={agregar}>
         <label>Producto nuevo<input required value={nuevo.nombre} onChange={e => setNuevo({ ...nuevo, nombre: e.target.value })} /></label>
         <label>Presentación<input required placeholder="1 L" value={nuevo.presentacion} onChange={e => setNuevo({ ...nuevo, presentacion: e.target.value })} /></label>
@@ -81,6 +83,35 @@ export default function Productos() {
         <button>Agregar producto</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
-    </>
+      <section className="prod-grupo busqueda">
+        <label className="consulta">Buscar producto<input type="search" value={buscar} onChange={e=>buscarPor(e.target.value)} placeholder="Nombre del producto"/></label>
+        <label>Presentación<select value={tam} onChange={e=>elegir(e.target.value)}>
+          <option value="">Todas</option><option>1 L</option><option>5 L</option><option>20 L</option>
+        </select></label>
+        <label>Existencias<select value={estado} onChange={e=>filtrar(e.target.value)}>
+          <option value="">Todas</option><option value="con">Disponibles</option><option value="sin">Agotadas</option>
+        </select></label>
+      </section>
+      {!visibles.length && <p className="vacio">{lista.length ? 'No hay productos con estos filtros.' : 'Todavía no hay productos.'}</p>}
+      {Object.entries(grupos).sort(([a],[b])=>a.localeCompare(b,'es')).map(([nombre,items]) => (
+        <article className="prod-grupo existencia" key={nombre}>
+          <header><h2>{nombre}</h2><b>{piezas(items)} uds. · {litros(items)} L</b></header>
+          <div className="envases">
+            {items.sort((a,b)=>parseFloat(a.presentacion)-parseFloat(b.presentacion)).map(p=>
+              <div key={p.id}>
+                <b>{p.presentacion}</b><strong>{p.stock} uds.</strong>
+                <small className={p.stock>0?'disponible':'pendiente'}>{p.stock>0 ? litros([p])+' L en total' : 'Agotado'}</small>
+              </div>)}
+          </div>
+          <details>
+            <summary>Ajustar existencias y precios</summary>
+            <p className="nota">Cada cambio se guarda al salir del campo.</p>
+            <ul className="prod">{items.map(p=>
+              <Fila key={p.id} p={p} onSaved={u=>setLista(prev=>prev.map(x=>x.id===u.id ? {...x,...u}:x))}/>
+            )}</ul>
+          </details>
+        </article>
+      ))}
+    </div>
   )
 }

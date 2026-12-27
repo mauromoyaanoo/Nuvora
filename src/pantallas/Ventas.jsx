@@ -5,11 +5,34 @@ const mxn = n => Number(n).toLocaleString('es-MX', { style: 'currency', currency
 const hoy = () => new Date().toLocaleDateString('en-CA')
 const PAGOS = [['efectivo', 'Efectivo'], ['transferencia', 'Transferencia'], ['tarjeta', 'Tarjeta'], ['fiado', 'Fiado (por cobrar)']]
 const PAGO = Object.fromEntries(PAGOS)
-const SEL = '*, clientes(nombre), productos(nombre, presentacion)'
+const SEL = '*, clientes(nombre, tipo), productos(nombre, presentacion)'
 const sel = { font: 'inherit', padding: '12px 14px', borderRadius: 14, border: '1px solid var(--linea)', background: 'var(--campo)', color: 'inherit' }
 const nuevo = () => ({ fecha: hoy(), cliente_id: '', producto_id: '', cantidad: '1', precio: '', forma_pago: 'efectivo' })
 
+const filtros = { texto:'', desde:'', hasta:'', canal:'', pago:'', estado:'' }
+const normalizar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+const folio = v => 'V-' + String(v.id).padStart(6,'0')
+const canal = v => !v.cliente_id ? 'Mostrador' : ({ hogar:'Hogar', tienda:'Tienda' }[v.clientes?.tipo] || 'Sin dato')
+const estado = v => v.forma_pago === 'fiado' ? 'Por cobrar' : 'Pagada'
+const ordenar = (a,b) => b.fecha.localeCompare(a.fecha) || b.id-a.id
+
+async function historial() {
+  const filas = []
+  for (;;) {
+    const { data, error } = await supabase.from('ventas').select(SEL)
+      .order('fecha', { ascending:false }).order('id', { ascending:false })
+      .range(filas.length, filas.length+499)
+    if (error) return { error }
+    filas.push(...data)
+    if (data.length < 500) return { data:filas }
+  }
+}
+
 export default function Ventas() {
+  const [q, filtrar] = useState(filtros)
+  const [limite, ampliar] = useState(30)
+  const [abierto, abrir] = useState(true)
+  const cambiar = k => e => { filtrar({...q, [k]:e.target.value}); ampliar(30); setBorrar(null) }
   const [ventas, setVentas] = useState(null)
   const [clientes, setClientes] = useState([])
   const [productos, setProductos] = useState([])
@@ -20,7 +43,7 @@ export default function Ventas() {
 
   useEffect(() => {
     Promise.all([
-      supabase.from('ventas').select(SEL).order('fecha', { ascending: false }).order('id', { ascending: false }).limit(200),
+      historial(),
       supabase.from('clientes').select('id, nombre').order('nombre'),
       supabase.from('productos').select('id, nombre, presentacion, precio, stock'),
     ]).then(([v, c, p]) => {
@@ -49,7 +72,9 @@ export default function Ventas() {
     if (error) setError(error.message)
     else {
       setError('')
-      setVentas([data, ...ventas])
+      setVentas([data, ...ventas].sort(ordenar))
+      filtrar(filtros)
+      abrir(false)
       setProductos(productos.map(p => p.id === data.producto_id ? { ...p, stock: p.stock - data.cantidad } : p))
       setF({ ...nuevo(), fecha: f.fecha })
     }
@@ -69,22 +94,26 @@ export default function Ventas() {
   if (error && !ventas) return <p className="error" role="alert">{error}</p>
   if (!ventas) return <p className="nota">Cargando ventas…</p>
 
-  const mes = hoy().slice(0, 7)
-  const suma = lista => lista.reduce((s, v) => s + Number(v.total), 0)
-  const delMes = ventas.filter(v => v.fecha.startsWith(mes))
-  const porCobrar = suma(ventas.filter(v => v.forma_pago === 'fiado'))
   const elegido = productos.find(p => String(p.id) === f.producto_id)
-  const cifra = { fontSize: '1.9rem', fontWeight: 500, margin: 0 }
+  const texto = normalizar(q.texto).replace(/^#/, '')
+  const visibles = ventas.filter(v =>
+    (!q.desde || v.fecha >= q.desde) && (!q.hasta || v.fecha <= q.hasta) &&
+    (!q.pago || v.forma_pago === q.pago) && (!q.canal || canal(v) === q.canal) &&
+    (!q.estado || estado(v) === q.estado) &&
+    normalizar([folio(v), v.clientes?.nombre || 'Mostrador', v.productos?.nombre, v.productos?.presentacion].join(' ')).includes(texto))
+  const suma = filas => mxn(filas.reduce((a,v)=>a+Math.round(Number(v.total)*100),0)/100)
 
   return (
-    <>
-      <section className="prod-grupo" style={{ display: 'flex', gap: 40, flexWrap: 'wrap' }}>
-        <div><p className="nota" style={{ margin: 0 }}>Vendido este mes</p><p style={cifra}>{mxn(suma(delMes))}</p></div>
-        <div><p className="nota" style={{ margin: 0 }}>Ventas del mes</p><p style={cifra}>{delMes.length}</p></div>
-        <div><p className="nota" style={{ margin: 0 }}>Por cobrar (fiado)</p><p style={cifra}>{mxn(porCobrar)}</p></div>
-      </section>
-
-      <form className="prod-nuevo" onSubmit={agregar}>
+    <div className="operacion">
+      <header><h2>Historial de ventas de inventario físico</h2>
+        <button aria-expanded={abierto} onClick={()=>abrir(!abierto)}>{abierto ? 'Ocultar nueva venta' : '+ Nueva venta'}</button>
+      </header>
+      <div className="indicadores">
+        <article className="prod-grupo"><h2>Total de ventas</h2><strong>{suma(visibles)}</strong></article>
+        <article className="prod-grupo"><h2>Operaciones</h2><strong>{visibles.length}</strong></article>
+        <article className="prod-grupo"><h2>Por cobrar</h2><strong>{suma(visibles.filter(v=>v.forma_pago==='fiado'))}</strong></article>
+      </div>
+      {abierto && <form className="prod-nuevo" onSubmit={agregar}>
         <label>Fecha<input type="date" required value={f.fecha} onChange={set('fecha')} /></label>
         <label>Cliente
           <select value={f.cliente_id} onChange={set('cliente_id')} style={sel}>
@@ -109,34 +138,40 @@ export default function Ventas() {
           <p className="nota" style={{ flexBasis: '100%', margin: 0 }}>Ojo: en stock hay {elegido.stock} y estás vendiendo {f.cantidad}.</p>
         )}
         <button>Registrar venta</button>
-      </form>
+      </form>}
       {error && <p className="error" role="alert">{error}</p>}
 
-      {ventas.length === 0 && <p className="nota" style={{ marginTop: 18 }}>Todavía no hay ventas. Registra la primera arriba.</p>}
-
-      <div style={{ marginTop: 18 }}>
-        {ventas.map(v => (
-          <section className="prod-grupo" key={v.id}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-              <h2 style={{ margin: 0 }}>{v.cantidad} × {v.productos?.nombre} <small style={{ color: 'var(--suave)', fontWeight: 400 }}>· {v.productos?.presentacion}</small></h2>
-              <strong>{mxn(v.total)}</strong>
-            </div>
-            <p className="nota" style={{ margin: '4px 0 0' }}>
-              {v.fecha} · {v.clientes?.nombre || 'Sin cliente'} · {PAGO[v.forma_pago]}
-            </p>
-            <div style={{ marginTop: 10 }}>
-              {borrar === v.id ? (
-                <>
-                  <button onClick={() => eliminar(v)}>Sí, borrar</button>{' '}
-                  <button onClick={() => setBorrar(null)} style={{ opacity: 0.6 }}>Cancelar</button>
-                </>
-              ) : (
-                <button onClick={() => setBorrar(v.id)} style={{ opacity: 0.6 }}>Borrar</button>
-              )}
-            </div>
-          </section>
-        ))}
-      </div>
-    </>
+      <section className="prod-grupo busqueda">
+        <label className="consulta">Buscar<input type="search" placeholder="Folio, cliente o producto" value={q.texto} onChange={cambiar('texto')}/></label>
+        <label>Desde<input type="date" value={q.desde} max={q.hasta} onChange={cambiar('desde')}/></label>
+        <label>Hasta<input type="date" value={q.hasta} min={q.desde} onChange={cambiar('hasta')}/></label>
+        <label>Canal<select value={q.canal} onChange={cambiar('canal')}>
+          <option value="">Todos</option>{['Mostrador','Hogar','Tienda','Sin dato'].map(c=><option key={c}>{c}</option>)}
+        </select></label>
+        <label>Método de pago<select value={q.pago} onChange={cambiar('pago')}>
+          <option value="">Todos</option>{PAGOS.map(([k,t])=><option key={k} value={k}>{t}</option>)}
+        </select></label>
+        <label>Estado<select value={q.estado} onChange={cambiar('estado')}>
+          <option value="">Todos</option><option>Pagada</option><option>Por cobrar</option>
+        </select></label>
+        <button onClick={()=>{filtrar(filtros); ampliar(30)}}>Limpiar filtros</button>
+      </section>
+      <small className="nota">Las cifras corresponden a los filtros. El canal se toma del tipo de cliente y el fiado se cuenta como pendiente.</small>
+      {!visibles.length && <p className="vacio">{!ventas.length ? 'Aún no hay ventas. El primer folio aparecerá al registrar una venta.' : 'Sin coincidencias. Prueba con otros filtros.'}</p>}
+      {visibles.slice(0,limite).map(v => (
+        <article className="prod-grupo comprobante" key={v.id}>
+          <header><b className="folio">{folio(v)}</b><time>{v.fecha}</time><strong>{mxn(v.total)}</strong></header>
+          <h2>{v.cantidad} × {v.productos?.nombre || 'Producto sin datos'} · {v.productos?.presentacion}</h2>
+          <span className="nota">{v.clientes?.nombre || 'Sin cliente'} · {canal(v)} · {PAGO[v.forma_pago]}</span>
+          <footer><b className={v.forma_pago==='fiado'?'pendiente':'disponible'}>{estado(v)}</b>
+            {borrar===v.id ? <>
+              <button onClick={()=>eliminar(v)}>Sí, borrar {folio(v)}</button>
+              <button onClick={()=>setBorrar(null)}>Cancelar</button>
+            </> : <button className="secundario" onClick={()=>setBorrar(v.id)}>Borrar</button>}
+          </footer>
+        </article>
+      ))}
+      {visibles.length>limite && <button onClick={()=>ampliar(limite+30)}>Ver más ventas ({visibles.length-limite} restantes)</button>}
+    </div>
   )
 }

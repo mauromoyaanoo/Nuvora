@@ -220,3 +220,37 @@ nav .marca.chica{align-self:flex-start;margin-inline:0}
   .indicadores strong{font-size:1.13rem}
 }
 @media(max-width:365px){.indicadores{grid-template-columns:minmax(0,1fr)}}
+
+/* Ventas e inventario físico */
+.operacion{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.operacion header,.comprobante footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.operacion h2{margin:0;font:500 1.15rem/1.4 'Jost',system-ui,sans-serif}
+.operacion .prod-grupo,.operacion .prod-nuevo{margin:0;padding:var(--espacio)}
+.operacion .indicadores h2{font-size:1rem}
+.operacion strong{font-size:1.45rem;font-weight:500}
+.busqueda{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:16px}
+.consulta{grid-column:span 2}
+.comprobante header{margin-bottom:12px}
+.comprobante time{margin-right:auto;color:var(--suave)}
+.folio,.envases>div{background:var(--campo);border:1px solid var(--borde);border-radius:12px;padding:8px 12px}
+.folio{letter-spacing:.06em}
+.comprobante footer{margin-top:16px;border-top:1px solid var(--borde);padding-top:12px}
+.comprobante footer b{margin-right:auto}
+.secundario{background:transparent;color:var(--suave);border:1px solid var(--linea)}
+.disponible{color:#176453}
+.pendiente{color:#9c460c}
+@media(prefers-color-scheme:dark){.disponible{color:#8edabb}.pendiente{color:#ffc087}}
+.existencia summary{cursor:pointer;color:var(--suave)}
+.envases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+.envases>div{display:grid;gap:4px}
+.envases b{color:var(--suave);font-weight:500}
+@media(max-width:1100px){.busqueda{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .operacion .indicadores article:first-child{grid-column:1/-1}
+  .operacion .indicadores article{padding:12px}
+  .operacion strong{font-size:1.15rem}
+  .busqueda,.envases{grid-template-columns:minmax(0,1fr)}
+  .consulta{grid-column:auto}
+  .envases>div{grid-template-columns:48px 1fr auto;align-items:center}
+  .comprobante header strong{flex-basis:100%}
+}
