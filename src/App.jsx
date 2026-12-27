@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, createContext, useContext } from 'react'
 import { supabase, configured } from './supabase'
 import Productos from './Productos.jsx'
 
@@ -37,11 +37,13 @@ const Icono = ({ n }) => (
 
 const Chip = ({ n }) => <span className="chip"><Icono n={n} /></span>
 
+const Tema = createContext("auto")
 const Marca = ({ chica }) => {
+  const tema = useContext(Tema)
   const logo = chica ? 'horizontal' : 'vertical'
   return (
     <picture className={chica ? 'marca chica' : 'marca'}>
-      <source media="(prefers-color-scheme: dark)" srcSet={`./NUVORA_${logo}_blanco.png`} />
+      <source media={tema === 'auto' ? '(prefers-color-scheme: dark)' : tema === 'oscuro' ? 'all' : 'not all'} srcSet={`./NUVORA_${logo}_blanco.png`} />
       <img src={`./NUVORA_${logo}_azul.png`} alt="Nuvora" />
     </picture>
   )
@@ -74,7 +76,9 @@ function Login() {
   )
 }
 
-function Panel() {
+function Panel({ cambiarTema }) {
+  const menu = useRef(null)
+  const tema = useContext(Tema)
   const [id, setId] = useState(() => location.hash.slice(1) || 'inicio')
   useEffect(() => {
     const f = () => setId(location.hash.slice(1) || 'inicio')
@@ -85,26 +89,46 @@ function Panel() {
   const Vista = PANTALLAS['./pantallas/' + sec.id[0].toUpperCase() + sec.id.slice(1) + '.jsx']?.default
   const salir = () => supabase.auth.signOut()
 
+  const grupos = [
+    ['General', SECCIONES.slice(0, 4)],
+    ['Gestión', SECCIONES.slice(4, 6)],
+    ['Organización', SECCIONES.slice(6)]
+  ]
+  const grupo = grupos.find(([, items]) => items.includes(sec))[0]
+  const enlaces = ([titulo, items]) => (
+    <li key={titulo}>
+      <span className="grupo-nav">{titulo}</span>
+      {items.map(s => (
+        <a key={s.id} href={'#' + s.id} aria-current={s === sec ? 'page' : undefined}
+          onClick={() => { menu.current.close(); window.scrollTo(0, 0) }}>
+          <Chip n={s.id} /><span>{s.nombre}</span>
+        </a>
+      ))}
+    </li>
+  )
+
   return (
     <div className="panel">
       <nav aria-label="Secciones">
         <Marca chica />
-        <ul>
-          {SECCIONES.map(s => (
-            <li key={s.id}>
-              {s.id === 'inicio' && <span className="grupo-nav">General</span>}
-              {s.id === 'costos' && <span className="grupo-nav">Gestión</span>}
-              <a href={'#' + s.id} aria-current={s.id === sec.id ? 'page' : undefined}>
-                <Chip n={s.id} /><span>{s.nombre}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <ul>{grupos.map(enlaces)}</ul>
+        <button className="mas" aria-haspopup="dialog" onClick={() => menu.current.showModal()}>
+          <span className="chip" aria-hidden="true">•••</span>Más
+        </button>
         <button className="salir" onClick={salir}><Chip n="salir" />Cerrar sesión</button>
       </nav>
+      <dialog ref={menu} aria-label="Más secciones">
+        <form method="dialog"><button className="secundario">Cerrar</button></form>
+        <ul>{grupos.slice(1).map(enlaces)}</ul>
+      </dialog>
       <main>
         <div className="cab">
-          <h1>{sec.nombre}</h1>
+          <div><span className="grupo-nav">{grupo}</span><h1>{sec.nombre}</h1></div>
+          <select aria-label="Tema del portal" value={tema} onChange={e => cambiarTema(e.target.value)}>
+            <option value="auto">Automático</option>
+            <option value="claro">Claro</option>
+            <option value="oscuro">Oscuro</option>
+          </select>
           <button className="salir-m" aria-label="Cerrar sesión" onClick={salir}><Icono n="salir" /></button>
         </div>
         {sec.id === 'productos' ? <Productos /> : Vista ? <Vista key={id} compra={id === 'compras'} /> : (
@@ -119,6 +143,11 @@ function Panel() {
 }
 
 export default function App() {
+  const [tema, cambiarTema] = useState(() => localStorage.getItem('nuvora-tema') || 'auto')
+  useEffect(() => {
+    document.documentElement.dataset.tema = tema
+    localStorage.setItem('nuvora-tema', tema)
+  }, [tema])
   const [sesion, setSesion] = useState(undefined)
   useEffect(() => {
     if (!configured) return
@@ -132,5 +161,5 @@ export default function App() {
       <p>Faltan las llaves de Supabase. Copia <code>.env.example</code> a <code>.env</code> y llena las dos variables.</p></div></main>
   )
   if (sesion === undefined) return null
-  return sesion ? <Panel /> : <Login />
+  return <Tema.Provider value={tema}>{sesion ? <Panel cambiarTema={cambiarTema} /> : <Login />}</Tema.Provider>
 }
