@@ -5,6 +5,7 @@ import Productos from './Productos.jsx'
 const PANTALLAS = import.meta.glob('./pantallas/*.jsx', { eager: true })
 
 const SECCIONES = [
+  { id: 'hoy', nombre: 'Hoy' },
   { id: 'inicio', nombre: 'Dashboard' },
   { id: 'ventas', nombre: 'Ventas', vacio: 'Todavía no hay ventas. Registra la primera para ver tu avance.' },
   { id: 'productos', nombre: 'Inventario' },
@@ -18,6 +19,7 @@ const SECCIONES = [
 ]
 
 const ICONOS = {
+  hoy: <><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></>,
   pedidos: <path d="M5 7h14l1 14H4L5 7zm4 0V5a3 3 0 0 1 6 0v2M9 13l2 2 4-4" />,
   inicio: <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
   ventas: <path d="m3 17 6-6 4 4 8-8M15 7h6v6" />,
@@ -78,20 +80,33 @@ function Login() {
 
 function Panel() {
   const menu = useRef(null)
-  const [id, setId] = useState(() => location.hash.slice(1) || 'inicio')
+  const inicio = useRef(null)
+  function deslizar(e) {
+    const punto = inicio.current
+    inicio.current = null
+    if (!punto || !matchMedia('(max-width:760px)').matches) return
+    const fin = e.changedTouches[0]
+    const dx = fin.clientX - punto.clientX
+    if (Math.abs(dx) < Math.max(64, 2 * Math.abs(fin.clientY - punto.clientY))) return
+    if (dx < 0 && !menu.current.open) menu.current.showModal()
+    if (dx > 0) menu.current.close()
+  }
+  const [id, setId] = useState(() => matchMedia('(max-width:760px)').matches ? 'hoy' : location.hash.slice(1) || 'hoy')
   useEffect(() => {
-    const f = () => setId(location.hash.slice(1) || 'inicio')
+    if (matchMedia('(max-width:760px)').matches) history.replaceState(null, '', '#hoy')
+    const f = () => setId(location.hash.slice(1) || 'hoy')
     addEventListener('hashchange', f); return () => removeEventListener('hashchange', f)
   }, [])
   const destino = { dashboard: 'inicio', inventario: 'productos', compras: 'costos' }[id] || id
   const sec = SECCIONES.find(s => s.id === destino) || SECCIONES[0]
-  const Vista = PANTALLAS['./pantallas/' + sec.id[0].toUpperCase() + sec.id.slice(1) + '.jsx']?.default
+  const vistaId = ['agenda','proyectos'].includes(sec.id) ? 'hoy' : sec.id
+  const Vista = PANTALLAS['./pantallas/' + vistaId[0].toUpperCase() + vistaId.slice(1) + '.jsx']?.default
   const salir = () => supabase.auth.signOut()
 
   const grupos = [
-    ['General', SECCIONES.slice(0, 4)],
-    ['Gestión', SECCIONES.slice(4, 7)],
-    ['Organización', SECCIONES.slice(7)]
+    ['General', SECCIONES.slice(0, 5)],
+    ['Gestión', SECCIONES.slice(5, 8)],
+    ['Organización', SECCIONES.slice(8)]
   ]
   const grupo = grupos.find(([, items]) => items.includes(sec))[0]
   const enlaces = ([titulo, items]) => (
@@ -107,25 +122,25 @@ function Panel() {
   )
 
   return (
-    <div className="panel">
+    <div className="panel" onTouchStart={e => {
+      inicio.current = e.touches.length === 1 && !e.target.closest('input,select,textarea') ? e.touches[0] : null
+    }} onTouchEnd={deslizar}>
       <nav aria-label="Secciones">
         <Marca chica />
         <ul>{grupos.map(enlaces)}</ul>
-        <button className="mas" aria-haspopup="dialog" onClick={() => menu.current.showModal()}>
-          <span className="chip" aria-hidden="true">•••</span>Más
-        </button>
         <button className="salir" onClick={salir}><Chip n="salir" />Cerrar sesión</button>
       </nav>
-      <dialog ref={menu} aria-label="Más secciones">
+      <dialog ref={menu} aria-label="Secciones" onClick={e => { if (e.target === menu.current && e.clientX < menu.current.getBoundingClientRect().left) menu.current.close() }}>
         <form method="dialog"><button className="secundario">Cerrar</button></form>
-        <ul>{grupos.slice(1).map(enlaces)}</ul>
+        <ul>{grupos.map(enlaces)}</ul>
+        <button className="salir" onClick={salir}><Chip n="salir" />Cerrar sesión</button>
       </dialog>
       <main>
         <div className="cab">
-          <div><span className="grupo-nav">{grupo}</span><h1>{sec.nombre}</h1></div>
-          <button className="salir-m" aria-label="Cerrar sesión" onClick={salir}><Icono n="salir" /></button>
+          {sec.id === 'hoy' ? <h1><Marca chica /></h1> : <div><span className="grupo-nav">{grupo}</span><h1>{sec.nombre}</h1></div>}
+          <button className="salir-m" aria-haspopup="dialog" onClick={() => menu.current.showModal()}>☰ Menú</button>
         </div>
-        {sec.id === 'productos' ? <Productos /> : Vista ? <Vista key={id} compra={id === 'compras'} /> : (
+        {sec.id === 'productos' ? <Productos /> : Vista ? <Vista key={id} pagina={sec.id} compra={id === 'compras'} /> : (
           <>
             <div className="vacio"><Chip n={sec.id} /><p>{sec.vacio}</p></div>
             <p className="nota">Próximamente.</p>
