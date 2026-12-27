@@ -4,7 +4,57 @@ import { supabase } from '../supabase'
 const VACIO = { nombre: '', tipo: 'hogar', telefono: '', direccion: '', notas: '' }
 const TABS = [['todos', 'Todos'], ['hogar', 'Hogares'], ['tienda', 'Tiendas']]
 
+const normal = s => s.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const iniciales = s => s.trim().split(/\s+/).map(p=>p[0]).join('').toUpperCase()
+const fecha = s => s ? new Date(s.length===10 ? s+'T12:00:00' : s).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}) : '—'
+const pesos = n => (n/100).toLocaleString('es-MX',{style:'currency',currency:'MXN'})
+
+async function leer(tabla, campos) {
+  const filas = []
+  for (;;) {
+    const {data,error} = await supabase.from(tabla).select(campos).order('id').range(filas.length,filas.length+499)
+    if (error) throw error
+    filas.push(...data)
+    if (data.length<500) return filas
+  }
+}
+
+function resumen(clientes, ventas, pedidos) {
+  const porId = new Map(clientes.map(c=>[c.id,{...c, compras:0, importe:0, ultima:null}]))
+  const porNombre = new Map()
+  for (const c of porId.values()) {
+    const nombre = normal(c.nombre)
+    porNombre.set(nombre,porNombre.has(nombre) ? null : c)
+  }
+  const disponibles = new Map()
+  const clave = (id,dia,producto,cantidad,precio) => [id,dia,producto,cantidad,Math.round(precio*100)].join(':')
+  for (const v of ventas) {
+    const c = porId.get(v.cliente_id)
+    if (!c) continue
+    c.compras++
+    c.importe += Math.round(v.total*100)
+    if (!c.ultima || c.ultima<v.fecha) c.ultima=v.fecha
+    const k = clave(c.id,v.fecha,v.producto_id,v.cantidad,v.precio)
+    disponibles.set(k,(disponibles.get(k)||0)+1)
+  }
+  // Solo agrupar un pedido completo si cada partida tiene una venta distinta.
+  for (const p of pedidos) {
+    const c = porNombre.get(normal(p.cliente))
+    if (!c || p.estado!=='Entregado' || p.productos.length<2) continue
+    const requeridas = new Map()
+    for (const x of p.productos) {
+      const k = clave(c.id,p.entrega,x.id,x.cantidad,x.precio)
+      requeridas.set(k,(requeridas.get(k)||0)+1)
+    }
+    if ([...requeridas].some(([k,n])=>(disponibles.get(k)||0)<n)) continue
+    for (const [k,n] of requeridas) disponibles.set(k,disponibles.get(k)-n)
+    c.compras -= p.productos.length-1
+  }
+  return [...porId.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))
+}
+
 export default function Clientes() {
+  const [busqueda, buscar] = useState('')
   const [lista, setLista] = useState(null)
   const [error, setError] = useState('')
   const [filtro, setFiltro] = useState('todos')
@@ -13,9 +63,11 @@ export default function Clientes() {
   const set = k => e => setF({ ...f, [k]: e.target.value })
 
   useEffect(() => {
-    supabase.from('clientes').select('*').order('nombre').then(({ data, error }) => {
-      if (error) setError(error.message); else setLista(data)
-    })
+    Promise.all([
+      leer('clientes','*'),
+      leer('ventas','id,cliente_id,fecha,total,producto_id,cantidad,precio'),
+      leer('pedidos','id,cliente,entrega,estado,productos')
+    ]).then(datos=>setLista(resumen(...datos))).catch(e=>setError(e.message))
   }, [])
 
   async function agregar(e) {
@@ -29,7 +81,9 @@ export default function Clientes() {
     if (error) setError(error.message)
     else {
       setError('')
-      setLista([...lista, data].sort((a, b) => a.nombre.localeCompare(b.nombre)))
+      setLista([...lista, {...data,compras:0,importe:0,ultima:null}].sort((a, b) => a.nombre.localeCompare(b.nombre)))
+      buscar('')
+      setFiltro('todos')
       setF(VACIO)
     }
   }
@@ -43,22 +97,44 @@ export default function Clientes() {
   if (error && !lista) return <p className="error" role="alert">{error}</p>
   if (!lista) return <p className="nota">Cargando clientes…</p>
 
-  const visibles = lista.filter(c => filtro === 'todos' || c.tipo === filtro)
+  const q = normal(busqueda)
+  const siglas = q.replace(/[.\s]/g,'')
+  const visibles = lista.filter(c => (filtro === 'todos' || c.tipo === filtro) &&
+    (normal(c.nombre).includes(q) || normal(iniciales(c.nombre)).startsWith(siglas)))
 
   return (
-    <>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
+    <div className="operacion">
+      <header><h2>Clientes registrados · {lista.length}</h2></header>
+      <label>Buscar por nombre o iniciales
+        <input type="search" placeholder="Ej. Evelyn o ES" value={busqueda} onChange={e=>{buscar(e.target.value); setBorrar(null)}}/>
+      </label>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 0 }}>
         {TABS.map(([k, t]) => (
-          <button key={k} onClick={() => setFiltro(k)} style={{ opacity: filtro === k ? 1 : 0.5 }}>{t}</button>
+          <button key={k} aria-pressed={filtro===k} onClick={() => {setFiltro(k); setBorrar(null)}} style={{ opacity: filtro === k ? 1 : 0.5 }}>{t}</button>
         ))}
       </div>
 
-      {visibles.length === 0 && <p className="nota">Aún no hay clientes aquí. Agrega el primero abajo.</p>}
+      {visibles.length === 0 && <p className="nota">{lista.length ? 'No hay coincidencias con estos filtros.' : 'Aún no hay clientes registrados.'}</p>}
 
       {visibles.map(c => (
         <section className="prod-grupo" key={c.id}>
-          <h2>{c.nombre} <small style={{ color: 'var(--suave)', fontWeight: 400 }}>· {c.tipo === 'tienda' ? 'Tienda' : 'Hogar'}</small></h2>
-          {c.telefono && <p style={{ margin: '4px 0' }}><a href={'tel:' + c.telefono}>{c.telefono}</a></p>}
+          <header style={{justifyContent:'flex-start',gap:12}}>
+            <span className="folio" aria-hidden="true">{iniciales(c.nombre)}</span>
+            <h2>{c.nombre}</h2>
+            <small className="nota">{c.tipo==='tienda'?'Tienda':'Hogar'}</small>
+          </header>
+          <dl style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,140px),1fr))',gap:16}}>
+            {[
+              ['Teléfono',c.telefono ? <a href={'tel:'+c.telefono}>{c.telefono}</a> : 'Sin registrar'],
+              ['Registro',fecha(c.created_at)],
+              ['Compras',c.compras],
+              ['Total comprado',pesos(c.importe)],
+              ['Última compra',c.ultima ? fecha(c.ultima) : 'Sin compras']
+            ].map(([titulo,valor])=><div key={titulo}>
+              <dt className="nota">{titulo}</dt>
+              <dd style={{margin:0,fontWeight:500}}>{valor}</dd>
+            </div>)}
+          </dl>
           {c.direccion && <p style={{ margin: '4px 0' }}>{c.direccion}</p>}
           {c.notas && <p className="nota" style={{ margin: '4px 0' }}>{c.notas}</p>}
           <div style={{ marginTop: 12 }}>
@@ -74,6 +150,7 @@ export default function Clientes() {
         </section>
       ))}
 
+      <h2>Agregar cliente</h2>
       <form className="prod-nuevo" onSubmit={agregar}>
         <label>Nombre<input required value={f.nombre} onChange={set('nombre')} /></label>
         <label>Tipo
@@ -88,6 +165,6 @@ export default function Clientes() {
         <button>Agregar cliente</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
-    </>
+    </div>
   )
 }
