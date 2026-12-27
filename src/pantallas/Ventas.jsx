@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase'
 
 const mxn = n => Number(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })
@@ -16,12 +16,48 @@ const canal = v => !v.cliente_id ? 'Mostrador' : ({ hogar:'Hogar', tienda:'Tiend
 const estado = v => v.forma_pago === 'fiado' ? 'Por cobrar' : 'Pagada'
 const ordenar = (a,b) => b.fecha.localeCompare(a.fecha) || b.id-a.id
 
-async function historial() {
+// Sin un vínculo directo, exigir coincidencia completa y no reutilizar ventas.
+function agrupar(ventas, pedidos, clientes) {
+  const ids = new Map()
+  for (const c of clientes) {
+    const nombre = normalizar(c.nombre)
+    ids.set(nombre, ids.has(nombre) ? null : c.id)
+  }
+  const clave = (id,fecha,p,n,precio) => [id,fecha,p,n,Math.round(precio*100)].join(':')
+  const disponibles = new Map()
+  for (const v of ventas) {
+    const k = clave(v.cliente_id,v.fecha,v.producto_id,v.cantidad,v.precio)
+    if (!disponibles.has(k)) disponibles.set(k,[])
+    disponibles.get(k).push(v)
+  }
+  const grupos = []
+  for (const p of pedidos) {
+    const id = ids.get(normalizar(p.cliente))
+    if (!id || !p.productos.length) continue
+    const usadas = new Map()
+    const filas = p.productos.map(x=>{
+      const k = clave(id,p.entrega,x.id,x.cantidad,x.precio)
+      const n = usadas.get(k) || 0
+      usadas.set(k,n+1)
+      return disponibles.get(k)?.at(-1-n)
+    })
+    if (filas.some(v=>!v)) continue
+    for (const [k,n] of usadas) disponibles.get(k).length -= n
+    grupos.push({codigo:'P-'+String(p.id).padStart(5,'0'), filas})
+  }
+  for (const libres of disponibles.values()) {
+    for (const v of libres) grupos.push({codigo:folio(v), filas:[v]})
+  }
+  return grupos.sort((a,b)=>ordenar(a.filas[0],b.filas[0]))
+}
+
+async function historial(pedidos=false) {
   const filas = []
   for (;;) {
-    const { data, error } = await supabase.from('ventas').select(SEL)
-      .order('fecha', { ascending:false }).order('id', { ascending:false })
-      .range(filas.length, filas.length+499)
+    const consulta = pedidos
+      ? supabase.from('pedidos').select('id,cliente,entrega,productos').eq('estado','Entregado').order('id')
+      : supabase.from('ventas').select(SEL).order('fecha', { ascending:false }).order('id', { ascending:false })
+    const { data, error } = await consulta.range(filas.length, filas.length+499)
     if (error) return { error }
     filas.push(...data)
     if (data.length < 500) return { data:filas }
@@ -36,6 +72,8 @@ export default function Ventas() {
   const [ventas, setVentas] = useState(null)
   const [clientes, setClientes] = useState([])
   const [productos, setProductos] = useState([])
+  const [pedidos, setPedidos] = useState([])
+  const grupos = useMemo(()=>agrupar(ventas || [],pedidos,clientes),[ventas,pedidos,clientes])
   const [error, setError] = useState('')
   const [f, setF] = useState(nuevo())
   const [borrar, setBorrar] = useState(null)
@@ -46,11 +84,12 @@ export default function Ventas() {
       historial(),
       supabase.from('clientes').select('id, nombre').order('nombre'),
       supabase.from('productos').select('id, nombre, presentacion, precio, stock'),
-    ]).then(([v, c, p]) => {
-      const e = v.error || c.error || p.error
+      historial(true),
+    ]).then(([v, c, p, pedidos]) => {
+      const e = v.error || c.error || p.error || pedidos.error
       if (e) { setError(e.message); return }
       p.data.sort((a, b) => a.nombre.localeCompare(b.nombre) || parseFloat(a.presentacion) - parseFloat(b.presentacion))
-      setVentas(v.data); setClientes(c.data); setProductos(p.data)
+      setPedidos(pedidos.data); setVentas(v.data); setClientes(c.data); setProductos(p.data)
     })
   }, [])
 
@@ -104,11 +143,14 @@ export default function Ventas() {
   const disponibles = productos.filter(p=>p.nombre===elegido?.nombre).reduce((s,p)=>s+Number(p.stock),0)
   const litros = elegido ? parseFloat(elegido.presentacion)*Number(f.cantidad) : 0
   const texto = normalizar(q.texto).replace(/^#/, '')
-  const visibles = ventas.filter(v =>
-    (!q.desde || v.fecha >= q.desde) && (!q.hasta || v.fecha <= q.hasta) &&
-    (!q.pago || v.forma_pago === q.pago) && (!q.canal || canal(v) === q.canal) &&
-    (!q.estado || estado(v) === q.estado) &&
-    normalizar([folio(v), v.clientes?.nombre || 'Mostrador', v.productos?.nombre, v.productos?.presentacion].join(' ')).includes(texto))
+  const visibles = grupos.filter(({codigo,filas}) => {
+    const v = filas[0]
+    return (!q.desde || v.fecha >= q.desde) && (!q.hasta || v.fecha <= q.hasta) &&
+      (!q.canal || canal(v) === q.canal) &&
+      filas.some(x=>(!q.pago || x.forma_pago===q.pago) && (!q.estado || estado(x)===q.estado)) &&
+      filas.some(x=>normalizar([codigo,folio(x),x.clientes?.nombre || 'Mostrador',x.productos?.nombre,x.productos?.presentacion].join(' ')).includes(texto))
+  })
+  const partidas = visibles.flatMap(g=>g.filas)
   const suma = filas => mxn(filas.reduce((a,v)=>a+Math.round(Number(v.total)*100),0)/100)
 
   return (
@@ -117,9 +159,9 @@ export default function Ventas() {
         <button aria-expanded={abierto} onClick={()=>abrir(!abierto)}>{abierto ? 'Ocultar nueva venta' : '+ Nueva venta'}</button>
       </header>
       <div className="indicadores">
-        <article className="prod-grupo"><h2>Total de ventas</h2><strong>{suma(visibles)}</strong></article>
+        <article className="prod-grupo"><h2>Total de ventas</h2><strong>{suma(partidas)}</strong></article>
         <article className="prod-grupo"><h2>Operaciones</h2><strong>{visibles.length}</strong></article>
-        <article className="prod-grupo"><h2>Por cobrar</h2><strong>{suma(visibles.filter(v=>v.forma_pago==='fiado'))}</strong></article>
+        <article className="prod-grupo"><h2>Por cobrar</h2><strong>{suma(partidas.filter(v=>v.forma_pago==='fiado'))}</strong></article>
       </div>
       {abierto && <form className="prod-nuevo" onSubmit={agregar}>
         <label>Fecha<input type="date" required value={f.fecha} onChange={set('fecha')} /></label>
@@ -164,21 +206,31 @@ export default function Ventas() {
         </select></label>
         <button onClick={()=>{filtrar(filtros); ampliar(30)}}>Limpiar filtros</button>
       </section>
-      <small className="nota">Las cifras corresponden a los filtros. El canal se toma del tipo de cliente y el fiado se cuenta como pendiente.</small>
+      <small className="nota">Los filtros muestran operaciones completas. El canal se toma del tipo de cliente y el fiado se cuenta como pendiente.</small>
       {!visibles.length && <p className="vacio">{!ventas.length ? 'Aún no hay ventas. El primer folio aparecerá al registrar una venta.' : 'Sin coincidencias. Prueba con otros filtros.'}</p>}
-      {visibles.slice(0,limite).map(v => (
-        <article className="prod-grupo comprobante" key={v.id}>
-          <header><b className="folio">{folio(v)}</b><time>{v.fecha}</time><strong>{mxn(v.total)}</strong></header>
-          <h2>{v.cantidad} × {v.productos?.nombre || 'Producto sin datos'} · {v.productos?.presentacion}</h2>
-          <span className="nota">{v.clientes?.nombre || 'Sin cliente'} · {canal(v)} · {PAGO[v.forma_pago]}</span>
-          <footer><b className={v.forma_pago==='fiado'?'pendiente':'disponible'}>{estado(v)}</b>
-            {borrar===v.id ? <>
-              <button onClick={()=>eliminar(v)}>Sí, borrar {folio(v)}</button>
-              <button onClick={()=>setBorrar(null)}>Cancelar</button>
-            </> : <button className="secundario" onClick={()=>setBorrar(v.id)}>Borrar</button>}
-          </footer>
+      {visibles.slice(0,limite).map(({codigo,filas}) => {
+        const venta = filas[0]
+        const pendiente = filas.some(x=>x.forma_pago==='fiado')
+        return <article className="prod-grupo comprobante" key={codigo}>
+          <header><b className="folio">{codigo}</b><time>{venta.fecha}</time><strong>{suma(filas)}</strong></header>
+          <h2>{venta.clientes?.nombre || 'Mostrador'}</h2>
+          <p className="nota">{canal(venta)} · {[...new Set(filas.map(x=>PAGO[x.forma_pago]))].join(' / ')} · <b className={pendiente?'pendiente':'disponible'}>{pendiente?'Por cobrar':'Pagada'}</b></p>
+          <details style={{marginTop:16}} onToggle={e=>{if(!e.currentTarget.open) setBorrar(null)}}>
+            <summary style={{cursor:'pointer',fontWeight:500}}>Ver detalle · {filas.length} {filas.length===1?'producto':'productos'}</summary>
+            {filas.map(v=><footer key={v.id}>
+              <div style={{flex:'1 1 200px'}}>
+                <b>{v.cantidad} × {v.productos?.nombre || 'Producto sin datos'} · {v.productos?.presentacion}</b>
+                <div className="nota">{folio(v)} · {mxn(v.precio)} c/u · {PAGO[v.forma_pago]}</div>
+              </div>
+              <b>{mxn(v.total)}</b>
+              {borrar===v.id ? <>
+                <button onClick={()=>eliminar(v)}>Sí, borrar {folio(v)}</button>
+                <button onClick={()=>setBorrar(null)}>Cancelar</button>
+              </> : <button className="secundario" onClick={()=>setBorrar(v.id)}>Borrar</button>}
+            </footer>)}
+          </details>
         </article>
-      ))}
+      })}
       {visibles.length>limite && <button onClick={()=>ampliar(limite+30)}>Ver más ventas ({visibles.length-limite} restantes)</button>}
     </div>
   )
