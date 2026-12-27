@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { supabase, configured } from './supabase'
+import Hoy from './pantallas/Hoy.jsx'
 import Productos from './Productos.jsx'
 
 const PANTALLAS = import.meta.glob('./pantallas/*.jsx', { eager: true })
@@ -51,6 +52,15 @@ const Marca = ({ chica }) => {
   )
 }
 
+function Entrada({ ola = false }) {
+  return <div aria-hidden="true" className={ola ? 'entrada mar' : 'entrada lluvia'}>
+    {ola ? [0,1,2].map(i => <svg key={i} viewBox="0 0 1200 240" preserveAspectRatio="none">
+      <path d="M0 110 Q150 0 300 110 T600 110 T900 110 T1200 110 V240 H0Z"/>
+    </svg>) : <><i/><i/><i/></>}
+    <img src="./NUVORA_gota_blanco.png" alt="" />
+  </div>
+}
+
 function Login() {
   const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
@@ -67,6 +77,7 @@ function Login() {
 
   return (
     <main className="login">
+      <Entrada />
       <form onSubmit={entrar}>
         <Marca />
         <label>Correo<input type="email" autoComplete="username" required value={correo} onChange={e => setCorreo(e.target.value)} /></label>
@@ -95,16 +106,30 @@ function Panel() {
     if (dx < 0 && !menu.current.open) abrirMenu()
     if (dx > 0) menu.current.close()
   }
-  const [id, setId] = useState(() => matchMedia('(max-width:760px)').matches ? 'hoy' : location.hash.slice(1) || 'hoy')
+  const movil = () => matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1024px)').matches
+  const [id, setId] = useState(() => movil() ? 'hoy' : location.hash.slice(1) || 'hoy')
   useEffect(() => {
-    if (matchMedia('(max-width:760px)').matches) history.replaceState(null, '', '#hoy')
-    const f = () => setId(location.hash.slice(1) || 'hoy')
-    addEventListener('hashchange', f); return () => removeEventListener('hashchange', f)
+    function abrirHoy() {
+      if (!movil()) return
+      menu.current?.close()
+      history.replaceState(null, '', '#hoy')
+      setId('hoy')
+      window.scrollTo(0, 0)
+    }
+    abrirHoy()
+    const navegar = () => { setId(location.hash.slice(1) || 'hoy'); window.scrollTo(0, 0) }
+    const restaurar = e => { if (e.persisted) abrirHoy() }
+    addEventListener('pageshow', restaurar)
+    addEventListener('hashchange', navegar)
+    return () => {
+      removeEventListener('pageshow', restaurar)
+      removeEventListener('hashchange', navegar)
+    }
   }, [])
   const destino = { dashboard: 'inicio', inventario: 'productos', compras: 'costos' }[id] || id
   const sec = SECCIONES.find(s => s.id === destino) || SECCIONES[0]
   const vistaId = ['agenda','proyectos'].includes(sec.id) ? 'hoy' : sec.id
-  const Vista = PANTALLAS['./pantallas/' + vistaId[0].toUpperCase() + vistaId.slice(1) + '.jsx']?.default
+  const Vista = vistaId === 'hoy' ? Hoy : PANTALLAS['./pantallas/' + vistaId[0].toUpperCase() + vistaId.slice(1) + '.jsx']?.default
   const salir = () => supabase.auth.signOut()
 
   const grupos = [
@@ -129,6 +154,7 @@ function Panel() {
     <div className="panel" onTouchStart={e => {
       inicio.current = e.touches.length === 1 && !e.target.closest('input,select,textarea') ? e.touches[0] : null
     }} onTouchMove={deslizar} onTouchEnd={deslizar} onTouchCancel={() => { inicio.current = null }}>
+      <Entrada ola />
       <nav aria-label="Secciones">
         <Marca chica />
         <ul>{grupos.map(enlaces)}</ul>
@@ -144,7 +170,7 @@ function Panel() {
       </dialog>
       <main>
         <div className="cab">
-          {sec.id === 'hoy' ? <h1><Marca chica /></h1> : <div><span className="grupo-nav">{grupo}</span><h1>{sec.nombre}</h1></div>}
+          {sec.id === 'hoy' ? <h1 className="titulo-hoy"><Marca chica /><span>Hoy</span></h1> : <div><span className="grupo-nav">{grupo}</span><h1>{sec.nombre}</h1></div>}
           <button className="salir-m" aria-haspopup="dialog" onClick={abrirMenu}>☰ Menú</button>
         </div>
         {sec.id === 'productos' ? <Productos /> : Vista ? <Vista key={id} pagina={sec.id} compra={id === 'compras'} /> : (
