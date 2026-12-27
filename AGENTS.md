@@ -45,3 +45,13 @@ No tienes acceso a Supabase. Si una función requiere tablas nuevas o cambios, n
 - Incluye estados de carga, error y vacío.
 - Pide confirmación en dos clics para borrar, sin usar `window.confirm`.
 - Para mostrar dinero, usa `monto.toLocaleString('es-MX', {style:'currency', currency:'MXN'})`.
+
+## Cómo trabajamos
+
+- Yo te pido cambios en lenguaje simple, uno a la vez. Tú los haces directo en `main`.
+- Al terminar, resume en 3 líneas qué cambiaste y qué debo revisar en el sitio.
+- Si el cambio necesita tablas o columnas nuevas, no inventes el esquema. Crea un archivo `sql/AAAA-MM-DD_descripcion.sql` con el SQL completo. Para cada tabla nueva, incluye `CREATE TABLE`, activa RLS, crea una política para `authenticated` y agrega `GRANT SELECT, INSERT, UPDATE, DELETE ON <tabla> TO authenticated;` con el nombre real de la tabla. En tu respuesta incluye el SQL completo y la instrucción exacta “Pega esto en Supabase → SQL Editor → New query → Run”.
+- Antes de cambiar tablas existentes o borrar datos, avísame y espera mi confirmación.
+- Si el despliegue en GitHub Actions falla, pídeme una captura del error y corrígelo.
+- Crea siempre las pantallas nuevas en `src/pantallas/Nombre.jsx`.
+- Nunca pidas ni guardes en el código contraseñas ni llaves `secret` o `service_role`.
