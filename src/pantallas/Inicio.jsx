@@ -69,7 +69,7 @@ function Resumen({ datos, desde, hasta, hoy, mes }) {
     ['Ventas del mes',pesos(suma(delMes)),delMes.length+' registros este mes'],
     ['Utilidad estimada',faltan ? 'Sin calcular' : pesos(suma(periodo)-costo-gasto),faltan ? 'Faltan costos de producto' : 'Del periodo seleccionado'],
     ['Gastos del periodo',pesos(gasto),gastos.length+' registros'],
-    ['Productos disponibles',productos.filter(p=>p.stock>0).length,'Presentaciones con existencias'],
+    ['Productos disponibles',productos.filter(p=>p.stock>0).length,'Productos con litros disponibles'],
     ['Pedidos pendientes',pedidos.filter(p=>p.estado!=='Entregado').length,'Pendientes y solicitados'],
   ]
   return <>

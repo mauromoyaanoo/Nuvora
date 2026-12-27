@@ -75,7 +75,7 @@ export default function Ventas() {
       setVentas([data, ...ventas].sort(ordenar))
       filtrar(filtros)
       abrir(false)
-      setProductos(productos.map(p => p.id === data.producto_id ? { ...p, stock: p.stock - data.cantidad } : p))
+      moverLitros(data, -1)
       setF({ ...nuevo(), fecha: f.fecha })
     }
   }
@@ -86,7 +86,7 @@ export default function Ventas() {
     else {
       setError('')
       setVentas(ventas.filter(x => x.id !== v.id))
-      setProductos(productos.map(p => p.id === v.producto_id ? { ...p, stock: p.stock + v.cantidad } : p))
+      moverLitros(v, 1)
       setBorrar(null)
     }
   }
@@ -94,7 +94,15 @@ export default function Ventas() {
   if (error && !ventas) return <p className="error" role="alert">{error}</p>
   if (!ventas) return <p className="nota">Cargando ventas…</p>
 
+  function moverLitros(venta, signo) {
+    const item = productos.find(p=>p.id===venta.producto_id)
+    if (!item) return
+    const base = productos.filter(p=>p.nombre===item.nombre).sort((a,b)=>a.id-b.id)[0]
+    setProductos(prev=>prev.map(p=>p.id===base.id ? {...p,stock:p.stock+signo*parseFloat(item.presentacion)*venta.cantidad}:p))
+  }
   const elegido = productos.find(p => String(p.id) === f.producto_id)
+  const disponibles = productos.filter(p=>p.nombre===elegido?.nombre).reduce((s,p)=>s+Number(p.stock),0)
+  const litros = elegido ? parseFloat(elegido.presentacion)*Number(f.cantidad) : 0
   const texto = normalizar(q.texto).replace(/^#/, '')
   const visibles = ventas.filter(v =>
     (!q.desde || v.fecha >= q.desde) && (!q.hasta || v.fecha <= q.hasta) &&
@@ -127,17 +135,17 @@ export default function Ventas() {
             {productos.map(p => <option key={p.id} value={p.id}>{p.nombre} · {p.presentacion}</option>)}
           </select>
         </label>
-        <label>Cantidad<input type="number" min="1" step="1" required inputMode="numeric" value={f.cantidad} onChange={set('cantidad')} /></label>
+        <label>Cantidad de envases<input type="number" min="1" step="1" required inputMode="numeric" value={f.cantidad} onChange={set('cantidad')} /></label>
         <label>Precio c/u ($)<input type="number" min="0" step="0.5" required inputMode="decimal" value={f.precio} onChange={set('precio')} /></label>
         <label>Forma de pago
           <select value={f.forma_pago} onChange={set('forma_pago')} style={sel}>
             {PAGOS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
           </select>
         </label>
-        {elegido && Number(f.cantidad) > elegido.stock && (
-          <p className="nota" style={{ flexBasis: '100%', margin: 0 }}>Ojo: en stock hay {elegido.stock} y estás vendiendo {f.cantidad}.</p>
-        )}
-        <button>Registrar venta</button>
+        {elegido && <p className={litros>disponibles?'error':'nota'}>
+          Disponibles {disponibles} L · Venta de {litros} L · {litros>disponibles?'Litros insuficientes':'Quedarán '+(disponibles-litros)+' L'}
+        </p>}
+        <button disabled={litros>disponibles}>Registrar venta</button>
       </form>}
       {error && <p className="error" role="alert">{error}</p>}
 
