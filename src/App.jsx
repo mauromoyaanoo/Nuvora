@@ -35,12 +35,15 @@ const Icono = ({ n }) => (
 
 const Chip = ({ n }) => <span className="chip"><Icono n={n} /></span>
 
-const Marca = ({ chica }) => (
-  <div className={'marca' + (chica ? ' chica' : '')}>
-    <img src="./mark.svg" alt="" />
-    <span>NUVORA</span>
-  </div>
-)
+const Marca = ({ chica }) => {
+  const logo = chica ? 'horizontal' : 'vertical'
+  return (
+    <picture className={chica ? 'marca chica' : 'marca'}>
+      <source media="(prefers-color-scheme: dark)" srcSet={`./NUVORA_${logo}_blanco.png`} />
+      <img src={`./NUVORA_${logo}_azul.png`} alt="Nuvora" />
+    </picture>
+  )
+}
 
 function Login() {
   const [correo, setCorreo] = useState('')

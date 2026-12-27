@@ -14,8 +14,6 @@
     --sombra:0 2px 8px rgba(0,0,0,.12);
     --campo:#1d2024;--boton:#eceef1;--boton-texto:#15181c;--error:#ff9a93;
   }
-  .marca img{background:#fff;border-radius:12px;padding:6px}
-  .marca.chica img{padding:4px}
 }
 *{box-sizing:border-box}
 body{margin:0;font:17px/1.5 'Jost',system-ui,sans-serif;background:var(--fondo);color:var(--texto)}
@@ -29,12 +27,35 @@ nav,.login form,.aviso,.vacio,.prod-grupo,.prod-nuevo{
   background:var(--campo);border:1px solid var(--borde)}
 .chip .ico{width:20px;height:20px}
 nav a[aria-current] .chip{background:var(--acento);color:#17272e}
-.marca{display:flex;flex-direction:column;align-items:center;gap:16px}
-.marca img{width:76px}
-.marca span{font-weight:500;font-size:1.8rem;letter-spacing:.38em;margin-right:-.38em}
-.marca.chica{flex-direction:row;gap:8px}
-.marca.chica img{width:30px}
-.marca.chica span{font-size:1rem;letter-spacing:.3em;margin:0}
+.marca{display:block;width:min(184px,100%);margin-inline:auto;aspect-ratio:1}
+.marca.chica{width:min(160px,100%);aspect-ratio:3}
+.marca img{display:block;width:100%;height:auto}
+
+@media (prefers-reduced-motion:no-preference){
+  .login .marca{animation:logo-entrada .7s cubic-bezier(.2,.75,.25,1) both}
+  .login form>:not(.marca){animation:aparecer .4s .22s backwards}
+  .panel::before{
+    content:"";position:fixed;inset:0;z-index:10;pointer-events:none;
+    background:var(--fondo) url('/NUVORA_gota_azul.png') center/80px auto no-repeat;
+    animation:gota-entrada .75s ease-in-out forwards
+  }
+  .panel main{animation:aparecer .45s .38s backwards}
+}
+@media (prefers-color-scheme:dark){
+  .panel::before{background-image:url('/NUVORA_gota_blanco.png')}
+}
+@keyframes logo-entrada{
+  from{opacity:0;transform:translateY(12px) scale(.88)}
+  to{opacity:1;transform:none}
+}
+@keyframes aparecer{
+  from{opacity:0;transform:translateY(12px)}
+}
+@keyframes gota-entrada{
+  0%{background-size:40px;opacity:1}
+  50%{background-size:88px;opacity:1}
+  100%{background-size:104px;opacity:0;visibility:hidden}
+}
 
 .login{min-height:100vh;grid-template-columns:minmax(0,1fr);display:grid;place-items:center;padding:24px}
 .login form,.aviso{width:min(400px,100%);display:flex;flex-direction:column;gap:16px}
@@ -53,7 +74,7 @@ button:disabled{opacity:.5;cursor:wait}
 code{overflow-wrap:anywhere}
 .panel{display:grid;grid-template-columns:232px minmax(0,1fr);gap:32px;padding:24px;max-width:1272px;margin:auto;min-height:100vh}
 nav{position:sticky;top:24px;align-self:start;height:calc(100vh - 48px);overflow:auto;padding:24px 16px 16px;display:flex;flex-direction:column;gap:24px}
-nav .marca{align-self:flex-start;padding-left:8px}
+nav .marca{align-self:center}
 nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;flex:1 0 auto}
 nav a{display:flex;align-items:center;gap:8px;padding:8px;color:var(--suave);text-decoration:none;border-radius:16px;white-space:nowrap;transition:background .15s,color .15s}
 nav a:hover{color:var(--texto);background:color-mix(in srgb,var(--texto) 6%,transparent)}
