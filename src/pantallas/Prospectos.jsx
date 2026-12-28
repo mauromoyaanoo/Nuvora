@@ -2,7 +2,7 @@ import React, {useState,useEffect} from 'react'
 import { supabase } from '../supabase'
 
 const estados=['Por contactar','Contactado','Interesado','Cotizado','Cliente','Sin interés','No contactar']
-const canales=['Todos los canales','WhatsApp registrado','Con correo','WhatsApp por verificar','Instagram']
+const canales=['Todos los canales','WhatsApp registrado','Correo sin alerta','WhatsApp por verificar','Instagram','Revisar correo']
 const mensajeInicial=`Hola, ¡buen día! 👋🏻
 
 Mi nombre es Mauro y soy parte de NÚVORA, una empresa tapatía dedicada a la venta de productos de limpieza para hogares y negocios. 💧
@@ -27,7 +27,18 @@ NÚVORA 💧
 Menos plástico, más limpieza.`
 const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const vence=(p,hoy)=>p.seguimiento && p.seguimiento<=hoy && p.estado!=='No contactar'
-const prioridad=p=>p.whatsapp?0:p.correo?1:2
+// Revisión de los dominios del directorio. No garantiza la entrega a un buzón.
+function revisar(correo){
+  const [usuario,dominio]=correo.trim().toLowerCase().split('@')
+  if(!correo.trim())return ''
+  if(!/^[\w.+%-]+@[\w.-]+\.\w+$/.test(correo))return 'Revisa el formato del correo.'
+  if(['yahoo.mx','c.com','swimtfitnes.com.mx','casaqalebrijes.com','grupoidmatera.com'].includes(dominio))
+    return 'Dominio inexistente o sin recepción de correo. Confirma otra dirección.'
+  if(['casa-bariachi.com','hmail.com'].includes(dominio)||usuario==='grencia')
+    return 'Dirección dudosa. Confírmala por teléfono antes de escribir.'
+  return ''
+}
+const prioridad=p=>p.whatsapp?0:p.correo&&!revisar(p.correo)?1:2
 
 export default function Prospectos(){
   const [lista,setLista]=useState(null),[error,setError]=useState('')
@@ -47,7 +58,7 @@ export default function Prospectos(){
   if(!lista)return <p className={error?'error':'nota'}>{error||'Cargando prospectos…'}</p>
   if(!lista.length)return <p className="vacio">Todavía no hay prospectos.</p>
   const visibles=lista.filter(p=>(!giro||p.giro===giro)&&(!estado||p.estado===estado||(estado==='Seguimiento'&&vence(p,hoy)))&&
-    [true,p.whatsapp,p.correo,!p.whatsapp,p.instagram][canal]&&
+    [true,p.whatsapp,p.correo&&!revisar(p.correo),!p.whatsapp,p.instagram,revisar(p.correo)][canal]&&
     normal([p.nombre,p.zona,p.telefono,p.whatsapp,p.correo].join(' ')).includes(normal(q.trim())))
   const p=visibles.find(x=>x.id===id)||visibles[0]
   const indice=visibles.indexOf(p)
@@ -65,12 +76,23 @@ export default function Prospectos(){
       if(datos.estado==='Por contactar')datos.estado='Contactado'
     }
     bloquear(true);setError('');avisar('')
-    const {data,error}=await supabase.from('prospectos').update(datos).eq('id',p.id).select().single()
-    bloquear(false)
-    if(error)return setError('No se guardaron los cambios. Intenta de nuevo.')
-    setLista(lista.map(x=>x.id===p.id?data:x))
-    elegir(avanzar?((!estado&&pendiente)||siguiente).id:p.id)
-    avisar('Guardado · '+p.nombre)
+    let reloj
+    const abortar=new AbortController()
+    try{
+      const {data,error}=await Promise.race([
+        supabase.from('prospectos').update(datos).eq('id',p.id).select().abortSignal(abortar.signal).single(),
+        new Promise((_,reject)=>{reloj=setTimeout(()=>{abortar.abort();reject(new Error('Tiempo agotado'))},12000)})
+      ])
+      if(error)throw error
+      setLista(lista.map(x=>x.id===p.id?data:x))
+      elegir(avanzar?((!estado&&pendiente)||siguiente).id:p.id)
+      avisar('Guardado · '+p.nombre)
+    }catch{
+      setError('No se pudo confirmar el guardado. Revisa la conexión y el estado antes de repetir.')
+    }finally{
+      clearTimeout(reloj)
+      bloquear(false)
+    }
   }
   return <div className="prospeccion">
     <style>{`
@@ -107,7 +129,20 @@ function Ficha({p,guardar,error,ocupado,hoy}){
   const [wa,setWa]=useState(p.whatsapp),[correo,setCorreo]=useState(p.correo),[estado,setEstado]=useState(p.estado)
   const [texto,editar]=useState(mensajeInicial)
   const numero=wa||p.telefono
-  const mensaje=encodeURIComponent(texto)
+  const [aviso,avisar]=useState('')
+  const [corto,acortar]=useState(false)
+  const campo=React.useRef(null)
+  const alerta=revisar(correo)
+  const mensaje=encodeURIComponent(texto.replace(/[\uD800-\uDFFF]/gu,'�'))
+  async function copiar(){
+    try{
+      await navigator.clipboard.writeText(texto)
+      avisar('Mensaje copiado. Pégalo en la aplicación.')
+    }catch{
+      campo.current?.select()
+      avisar('Selecciona Copiar en el texto resaltado.')
+    }
+  }
   const activo=estado!=='No contactar'&&p.estado!=='No contactar'
   return <form className="ficha" onSubmit={guardar}>
     <div><h3>{p.nombre}</h3>{p.giro} · {p.domicilio}, {p.zona}<p className="nota">Teléfono DENUE · {p.telefono} {p.ultimo_contacto&&' · Último contacto '+new Date(p.ultimo_contacto).toLocaleDateString('es-MX')}</p></div>
@@ -116,10 +151,21 @@ function Ficha({p,guardar,error,ocupado,hoy}){
       <label>WhatsApp registrado<input name="whatsapp" inputMode="numeric" pattern="[0-9]{10}" maxLength={10} placeholder="10 dígitos si lo confirmas" value={wa} onChange={e=>setWa(e.target.value.replace(/\D/g,''))}/></label>
       <label>Correo<input name="correo" type="email" value={correo} placeholder="Sin correo registrado" onChange={e=>setCorreo(e.target.value.trim())}/></label>
     </div>
-    {activo?<><label>Mensaje editable<textarea rows={5} value={texto} onChange={e=>editar(e.target.value)}/></label>
+    {activo?<><label>Mensaje editable<textarea ref={campo} rows={5} value={texto} onChange={e=>{editar(e.target.value);avisar("")}}/></label>
       <div className="acciones">
-        {texto.trim()&&/^\d{10}$/.test(numero)&&<a className="destacado" href={'https://wa.me/52'+numero+'?text='+mensaje} target="_blank" rel="noreferrer">{wa?'Abrir WhatsApp':'Probar WhatsApp · sin verificar'}</a>}
-        {texto.trim()&&/^[\w.+%-]+@[\w.-]+\.\w+$/.test(correo)&&<a href={'mailto:'+encodeURIComponent(correo).replace('%40','@')+'?subject='+encodeURIComponent('NÚVORA · Productos de limpieza para '+p.nombre)+'&body='+mensaje}>Preparar correo</a>}
+        <button type="button" onClick={copiar} disabled={!texto.trim()}>Copiar mensaje</button>
+        <button type="button" aria-pressed={corto} onClick={()=>acortar(!corto)}>{corto?"Volver a precargar mensaje":"Usar enlaces cortos"}</button>
+      </div>
+      {corto&&<small>Los enlaces cortos abren solo el destinatario. Copia y pega tu mensaje.</small>}
+      {aviso&&<small role="status">{aviso}</small>}
+      {alerta?<p role="alert" className="error">{alerta}</p>:correo&&<small>Buzón sin confirmar. Si rebota, verifica el correo con el negocio.</small>}
+      {wa&&<small>Confirma que este WhatsApp reciba propuestas de proveedores antes de enviar.</small>}
+      <div className="acciones">
+        {texto.trim()&&/^\d{10}$/.test(numero)&&<a className="destacado" href={'https://wa.me/52'+numero+(corto?'':'?text='+mensaje)} target="_blank" rel="noreferrer">{wa?'Abrir WhatsApp':'Probar WhatsApp · sin verificar'}</a>}
+        {texto.trim()&&correo&&!alerta&&<>
+          <a href={'mailto:'+encodeURIComponent(correo).replace('%40','@')+(corto?'':'?subject='+encodeURIComponent('NÚVORA · Productos de limpieza para '+p.nombre)+'&body='+mensaje.replaceAll('%0A','%0D%0A'))}>Preparar correo</a>
+          <a target="_blank" rel="noreferrer" href={'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(correo)+(corto?'':'&su=N%C3%9AVORA&body='+mensaje)}>Gmail web</a>
+        </>}
         {p.instagram&&<a target="_blank" rel="noreferrer" href={'https://www.instagram.com/'+p.instagram+'/'}>Instagram</a>}
         <a href={'tel:+52'+p.telefono}>Llamar</a>
       </div>
