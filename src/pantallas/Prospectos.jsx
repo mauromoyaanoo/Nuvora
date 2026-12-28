@@ -143,6 +143,10 @@ function Ficha({p,guardar,error,ocupado,hoy}){
       avisar('Selecciona Copiar en el texto resaltado.')
     }
   }
+  const destino=encodeURIComponent(correo).replace('%40','@')
+  const asunto=encodeURIComponent('NÚVORA · Productos de limpieza para '+p.nombre)
+  const gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+destino+(corto?'':'&su='+asunto+'&body='+mensaje)
+  const correoApp='mailto:'+destino+(corto?'':'?subject='+asunto+'&body='+mensaje.replaceAll('%0A','%0D%0A'))
   const activo=estado!=='No contactar'&&p.estado!=='No contactar'
   return <form className="ficha" onSubmit={guardar}>
     <div><h3>{p.nombre}</h3>{p.giro} · {p.domicilio}, {p.zona}<p className="nota">Teléfono DENUE · {p.telefono} {p.ultimo_contacto&&' · Último contacto '+new Date(p.ultimo_contacto).toLocaleDateString('es-MX')}</p></div>
@@ -163,8 +167,9 @@ function Ficha({p,guardar,error,ocupado,hoy}){
       <div className="acciones">
         {texto.trim()&&/^\d{10}$/.test(numero)&&<a className="destacado" href={'https://wa.me/52'+numero+(corto?'':'?text='+mensaje)} target="_blank" rel="noreferrer">{wa?'Abrir WhatsApp':'Probar WhatsApp · sin verificar'}</a>}
         {texto.trim()&&correo&&!alerta&&<>
-          <a href={'mailto:'+encodeURIComponent(correo).replace('%40','@')+(corto?'':'?subject='+encodeURIComponent('NÚVORA · Productos de limpieza para '+p.nombre)+'&body='+mensaje.replaceAll('%0A','%0D%0A'))}>Preparar correo</a>
-          <a target="_blank" rel="noreferrer" href={'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(correo)+(corto?'':'&su=N%C3%9AVORA&body='+mensaje)}>Gmail web</a>
+          <a className="destacado" target="_blank" rel="noopener noreferrer" href={gmail}>Abrir Gmail</a>
+          <a target="_blank" rel="noopener noreferrer" href={correoApp}>Usar app de correo</a>
+          <small>Gmail abre en otra pestaña. Para usar la app instalada, configura Gmail como predeterminado para enlaces de correo (MAILTO).</small>
         </>}
         {p.instagram&&<a target="_blank" rel="noreferrer" href={'https://www.instagram.com/'+p.instagram+'/'}>Instagram</a>}
         <a href={'tel:+52'+p.telefono}>Llamar</a>
