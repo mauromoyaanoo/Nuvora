@@ -296,3 +296,24 @@ dialog .salir{margin-top:16px}
   .conteos a{font-size:.88rem;padding:12px 8px}
   .hoy article div{width:100%}
 }
+
+.finanzas,.balance,.mes-fin{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.finanzas>p{margin:0}
+.balance{grid-template-columns:repeat(auto-fit,minmax(min(100%,364px),1fr))}
+.balance dl{margin:16px 0}
+.balance dl div,.mes-fin div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.balance dl div{padding:6px 0}
+.balance dd{margin:0;font-weight:500}
+.balance dl div:last-child{border-top:1px solid var(--linea);padding-top:12px;margin-top:8px;font-weight:600}
+.balance dl div:last-child dd{font-weight:600}
+.finanzas small.nota{display:block;font-size:.94rem;line-height:1.45}
+.mes-fin{margin:24px 0}
+.mes-fin>b{text-transform:capitalize}
+.mes-fin i{flex-basis:100%;height:14px;background:var(--borde);border-radius:6px;overflow:hidden}
+.mes-fin i span{display:block;height:100%;background:var(--boton);border-radius:inherit}
+.mes-fin div:last-child i span{background:#409b86}
+@media(max-width:520px){
+  .finanzas .indicadores{grid-template-columns:1fr;grid-auto-rows:auto}
+  .finanzas .indicadores article{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .balance dl,.mes-fin{font-size:1rem}
+}

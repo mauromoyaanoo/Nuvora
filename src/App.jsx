@@ -11,6 +11,7 @@ const SECCIONES = [
   { id: 'ventas', nombre: 'Ventas', vacio: 'Todavía no hay ventas. Registra la primera para ver tu avance.' },
   { id: 'productos', nombre: 'Inventario' },
   { id: 'pedidos', nombre: 'Pedidos', vacio: 'Aquí podrás crear pedidos y consultar los que falten por entregar.' },
+  { id: 'finanzas', nombre: 'Finanzas' },
   { id: 'costos', nombre: 'Costos', vacio: 'Sin gastos registrados. Agrega materia prima, envases y transporte para calcular tu margen.' },
   { id: 'clientes', nombre: 'Clientes', vacio: 'Aún no tienes clientes. Sepáralos en hogares y tiendas para dar seguimiento a sus recompras.' },
   { id: 'proveedores', nombre: 'Proveedores' },
@@ -24,6 +25,7 @@ const ICONOS = {
   pedidos: <path d="M5 7h14l1 14H4L5 7zm4 0V5a3 3 0 0 1 6 0v2M9 13l2 2 4-4" />,
   inicio: <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
   ventas: <path d="m3 17 6-6 4 4 8-8M15 7h6v6" />,
+  finanzas: <path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8" />,
   costos: <><circle cx="12" cy="12" r="9" /><path d="M12 7v10M15 9.6c0-1-1.3-1.7-3-1.7s-3 .7-3 1.9 1.3 1.6 3 2 3 .8 3 2-1.3 1.9-3 1.9-3-.8-3-1.8" /></>,
   productos: <path d="m3 7.5 9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9" />,
   clientes: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.2 2.4 3.5 5.2" /></>,
@@ -129,8 +131,8 @@ function Panel() {
 
   const grupos = [
     ['General', SECCIONES.slice(0, 5)],
-    ['Gestión', SECCIONES.slice(5, 8)],
-    ['Organización', SECCIONES.slice(8)]
+    ['Gestión', SECCIONES.slice(5, 9)],
+    ['Organización', SECCIONES.slice(9)]
   ]
   const grupo = grupos.find(([, items]) => items.includes(sec))[0]
   const enlaces = ([titulo, items]) => (

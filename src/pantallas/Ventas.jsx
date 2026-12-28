@@ -17,7 +17,7 @@ const estado = v => v.forma_pago === 'fiado' ? 'Por cobrar' : 'Pagada'
 const ordenar = (a,b) => b.fecha.localeCompare(a.fecha) || b.id-a.id
 
 // Sin un vínculo directo, exigir coincidencia completa y no reutilizar ventas.
-function agrupar(ventas, pedidos, clientes) {
+export function agrupar(ventas, pedidos, clientes) {
   const ids = new Map()
   for (const c of clientes) {
     const nombre = normalizar(c.nombre)
@@ -43,7 +43,7 @@ function agrupar(ventas, pedidos, clientes) {
     })
     if (filas.some(v=>!v)) continue
     for (const [k,n] of usadas) disponibles.get(k).length -= n
-    grupos.push({codigo:'P-'+String(p.id).padStart(5,'0'), filas})
+    grupos.push({codigo:'P-'+String(p.id).padStart(5,'0'), filas, pedido:p})
   }
   for (const libres of disponibles.values()) {
     for (const v of libres) grupos.push({codigo:folio(v), filas:[v]})
