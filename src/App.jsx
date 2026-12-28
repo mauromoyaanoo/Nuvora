@@ -149,7 +149,7 @@ function Panel() {
 
   return (
     <div className="panel" onTouchStart={e => {
-      inicio.current = e.touches.length === 1 && !e.target.closest('input,select,textarea') ? e.touches[0] : null
+      inicio.current = e.touches.length === 1 && !e.target.closest('input,select,textarea,.tabla-reporte') ? e.touches[0] : null
     }} onTouchMove={deslizar} onTouchEnd={deslizar} onTouchCancel={() => { inicio.current = null }}>
       <Entrada />
       <nav aria-label="Secciones">

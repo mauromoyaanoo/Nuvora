@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
+import Reportes from './Reportes'
 import { agrupar } from './Ventas'
 
 const cent = x => Math.round(Number(x || 0) * 100)
@@ -73,21 +74,29 @@ function Cuadro({titulo,filas,total,nota}) {
 }
 
 export default function Finanzas() {
+  const [ver,mostrar] = useState(false)
+  const [datos,guardar] = useState(null)
   const [r,resultado] = useState(null)
   const [error,avisar] = useState(false)
   useEffect(()=>{
     let vivo = true
     Promise.all([
-      leer('ventas','id,fecha,cliente_id,producto_id,cantidad,precio,total,forma_pago,productos(costo)'),
+      leer('ventas','id,fecha,cliente_id,producto_id,cantidad,precio,total,forma_pago,created_at,productos(costo,nombre,presentacion)'),
       leer('pedidos','id,cliente,productos,estado,entrega,total,anticipo,abonos'),
-      leer('clientes','id,nombre'),leer('costos','id,concepto,monto,notas')
-    ]).then(datos=>{if (vivo) resultado(calcular(datos))}).catch(()=>{if(vivo) avisar(true)})
+      leer('clientes','id,nombre'),leer('costos','id,fecha,created_at,categoria,concepto,monto,notas'),
+      leer('productos','id,nombre,stock')
+    ]).then(datos=>{if (vivo) {resultado(calcular(datos));guardar(datos)}}).catch(()=>{if(vivo) avisar(true)})
     return ()=>{vivo=false}
   },[])
   if (error) return <p className="error">No se pudieron cargar las finanzas. Vuelve a abrir la sección.</p>
   if (!r) return <p className="nota">Calculando finanzas…</p>
   const max = Math.max(1,...r.meses.flatMap(([,m])=>[m.venta,m.cobro]))
   return <div className="finanzas">
+    <div className="periodos">
+      <button aria-pressed={!ver} onClick={()=>mostrar(false)}>Resumen</button>
+      <button aria-pressed={ver} onClick={()=>mostrar(true)}>Reportes</button>
+    </div>
+    {ver ? <Reportes datos={datos} calcular={calcular}/> : <>
     <p className="nota">Resumen histórico · MXN</p>
     <div className="indicadores">
       {[['Ingresos por ventas',r.ingreso],['Dinero cobrado',r.cobrado],['Utilidad neta estimada',r.neta]].map(([nombre,n])=>
@@ -113,5 +122,6 @@ export default function Finanzas() {
       </div>)}
       <small className="nota">Por mes de venta o entrega. Los pedidos guardan pagos acumulados sin fecha de cobro individual.</small>
     </section>
+    </>}
   </div>
 }

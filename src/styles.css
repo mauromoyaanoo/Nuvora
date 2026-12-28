@@ -317,3 +317,13 @@ dialog .salir{margin-top:16px}
   .finanzas .indicadores article{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
   .balance dl,.mes-fin{font-size:1rem}
 }
+
+.reportes{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.filtros-reporte{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,212px),1fr));gap:16px}
+.reportes header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.tabla-reporte{overflow:auto;max-height:60vh;touch-action:pan-x pan-y pinch-zoom;border:1px solid var(--borde);border-radius:14px}
+.tabla-reporte table{border-spacing:0;width:100%;font-size:1rem;white-space:nowrap;text-align:left}
+.tabla-reporte :is(th,td){padding:12px 16px;border-bottom:1px solid var(--borde);max-width:340px;white-space:pre-line;min-width:112px}
+.tabla-reporte th{position:sticky;top:0;background:var(--campo);white-space:nowrap}
+.tabla-reporte tr:nth-child(even){background:var(--borde)}
+@media(max-width:760px){.panel:has(.tabla-reporte){touch-action:auto}}
