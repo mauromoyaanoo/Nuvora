@@ -44,11 +44,26 @@ export default function Pedidos() {
       }).catch(e=>avisar(e.message))
   },[])
 
+  useEffect(()=>{
+    if (!lista || ocupado || f) return
+    let activo=true
+    async function actualizar(){
+      if (document.hidden) return
+      try {
+        const entradas=await leer('pedidos','*')
+        if(activo) guardar(prev=>[...entradas.filter(x=>x.referencia_web && !prev.some(p=>p.id===x.id)),...prev])
+      } catch {if(activo) avisar('No se pudo actualizar la bandeja de la tienda.')}
+    }
+    const timer=setInterval(actualizar,30000)
+    window.addEventListener('focus',actualizar)
+    return ()=>{activo=false;clearInterval(timer);window.removeEventListener('focus',actualizar)}
+  },[!!lista,ocupado,!!f])
+
   if (!lista) return error ? <p className="error" role="alert">{error}</p> : <p className="nota">Cargando pedidos…</p>
   const activos = lista.filter(p=>p.estado!=='Entregado')
-  const vistas = {Activos:activos, ...Object.fromEntries(etapas.map(e=>[e,lista.filter(p=>p.estado===e)])),
+  const vistas = {Activos:activos, Tienda:lista.filter(p=>p.referencia_web), ...Object.fromEntries(etapas.map(e=>[e,lista.filter(p=>p.estado===e)])),
     'Por cobrar':lista.filter(p=>saldo(p)>0), Todos:lista}
-  const visibles = vistas[vista].filter(p=>[folio(p),p.cliente,...p.productos.map(x=>x.nombre)].join(' ').toLowerCase().includes(texto.trim().toLowerCase()))
+  const visibles = vistas[vista].filter(p=>[folio(p),p.cliente,p.telefono_web,p.referencia_web,...p.productos.map(x=>x.nombre)].join(' ').toLowerCase().includes(texto.trim().toLowerCase()))
     .sort((a,b)=>a.entrega.localeCompare(b.entrega)||b.id-a.id)
   const faltan = activos.filter(p=>costo(p)==null).length
   const cifras = [
@@ -142,6 +157,10 @@ export default function Pedidos() {
       <span className={p.entrega<hoy() && p.estado!=='Entregado'?'pendiente':'nota'}>
         Entrega prevista · {p.entrega.split('-').reverse().join('/')} {p.entrega<hoy() && p.estado!=='Entregado'?'· Atrasado':''}
       </span>
+      {p.referencia_web && <div className="nota">
+        <b>Tienda · {p.referencia_web.slice(0,8).toUpperCase()}</b> · {new Date(p.recibido_web).toLocaleString('es-MX')}
+        <p><a href={'tel:+52'+p.telefono_web}>{p.telefono_web}</a> · {p.direccion_web || 'Dirección por acordar'}</p>
+      </div>}
       {p.productos.map((x,i)=><header key={i}><span>{x.cantidad} × {x.nombre}</span><b>{mx(cent(x.precio)*x.cantidad)}</b></header>)}
       <div className="pedido-grid">
         <span>Total <b>{mx(cent(p.total))}</b></span>
