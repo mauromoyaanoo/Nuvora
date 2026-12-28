@@ -46,3 +46,8 @@ label input,.comprar{width:100%;min-width:0}
 .entregas p{margin:5px 0 0}
 dialog .entregas{padding:14px;background:#ecf5f6;border-radius:14px;margin-top:16px;font-size:16px}
 label select{width:100%;min-width:0}
+
+.reusar{margin-top:18px;border:1px solid #bfded3;background:#eaf6ef;color:#155845;padding:18px;border-radius:18px}
+.reusar p{margin:6px 0 0}
+.reusar label{display:flex;align-items:center;gap:12px;font-weight:600;margin:0}
+.reusar input{width:22px;height:22px;min-height:0;flex:none;accent-color:#155845}

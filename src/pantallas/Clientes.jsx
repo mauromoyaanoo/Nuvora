@@ -39,7 +39,7 @@ function resumen(clientes, ventas, pedidos) {
   }
   // Solo agrupar un pedido completo si cada partida tiene una venta distinta.
   for (const p of pedidos) {
-    const c = porNombre.get(normal(p.cliente))
+    const c = p.cliente_id ? porId.get(p.cliente_id) : porNombre.get(normal(p.cliente))
     if (!c || p.estado!=='Entregado' || p.productos.length<2) continue
     const requeridas = new Map()
     for (const x of p.productos) {
@@ -66,7 +66,7 @@ export default function Clientes() {
     Promise.all([
       leer('clientes','*'),
       leer('ventas','id,cliente_id,fecha,total,producto_id,cantidad,precio'),
-      leer('pedidos','id,cliente,entrega,estado,productos')
+      leer('pedidos','id,cliente,cliente_id,entrega,estado,productos')
     ]).then(datos=>setLista(resumen(...datos))).catch(e=>setError(e.message))
   }, [])
 

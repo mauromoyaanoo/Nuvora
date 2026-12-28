@@ -35,7 +35,7 @@ export default function Pedidos() {
   const [ocupado, esperar] = useState(false)
   const [pago, abonar] = useState({})
   useEffect(()=>{
-    Promise.all([leer('pedidos','*'),leer('clientes','id,nombre'),leer('productos','id,nombre,presentacion,precio,costo')])
+    Promise.all([leer('pedidos','*'),leer('clientes','id,nombre,telefono,direccion'),leer('productos','id,nombre,presentacion,precio,costo')])
       .then(([p,c,a])=>{
         const ordenar = (x,y)=>x.nombre.localeCompare(y.nombre,'es')
         setClientes(c.sort(ordenar))
@@ -104,6 +104,18 @@ export default function Pedidos() {
     finally { esperar(false) }
   }
 
+  async function vincular(p,c){
+    esperar(true)
+    avisar('')
+    try {
+      const {error}=await supabase.rpc('confirmar_cliente_web',{pedido:p.id,ficha:c.id})
+      if(error) throw error
+      guardar(await leer('pedidos','*'))
+      setClientes(prev=>prev.map(x=>x.id===c.id?{...x,telefono:p.telefono_web}:x))
+    } catch { avisar('Revisa el cliente y vuelve a abrir Pedidos para verificar el vínculo.') }
+    finally { esperar(false) }
+  }
+  const normal = t=>t.toLowerCase().trim().replace(/\s+/g,' ').replace(/[áéíóúü]/g,l=>'aeiouu'['áéíóúü'.indexOf(l)])
   function registrar(e) {
     e.preventDefault()
     const anterior = lista.find(p=>p.id===f.id)
@@ -123,7 +135,7 @@ export default function Pedidos() {
     {f && <form className="prod-grupo" onSubmit={registrar}>
       <h2>{f.id?'Editar '+folio(f):'Nuevo pedido'}</h2>
       <div className="pedido-grid">
-        <label>Cliente<input list="clientes-pedido" required placeholder="Ej. PAL" value={f.cliente} onChange={cambiar('cliente')}/></label>
+        <label>Cliente<input list="clientes-pedido" required placeholder="Ej. PAL" readOnly={!!f.referencia_web} value={f.cliente} onChange={cambiar('cliente')}/></label>
         <datalist id="clientes-pedido">{clientes.map(c=><option key={c.id} value={c.nombre}/>)}</datalist>
         <label>Entrega<input type="date" required value={f.entrega} onChange={cambiar('entrega')}/></label>
         <label>Estado<select value={f.estado} onChange={cambiar('estado')}>{etapasMenu}</select></label>
@@ -159,6 +171,12 @@ export default function Pedidos() {
       </span>
       {p.referencia_web && <div className="nota">
         <b>Tienda · {p.referencia_web.slice(0,8).toUpperCase()}</b> · {new Date(p.recibido_web).toLocaleString('es-MX')}
+        {p.rellenado && <p className="disponible"><b>Rellenado solicitado · Revisar precio especial</b></p>}
+        {p.cliente_id ? <p>Cliente vinculado · #{p.cliente_id}</p> : <>
+          <p>Confirma la identidad antes de vincular el celular.</p>
+          {clientes.filter(c=>!c.telefono?.trim() && normal(c.nombre)===normal(p.cliente)).map(c=>
+            <button key={c.id} disabled={ocupado} className="secundario" onClick={()=>vincular(p,c)}>Vincular con {c.nombre} · #{c.id} · {c.direccion || 'Sin domicilio'}</button>)}
+        </>}
         <p><a href={'tel:+52'+p.telefono_web}>{p.telefono_web}</a> · {p.direccion_web || 'Dirección por acordar'}</p>
       </div>}
       {p.productos.map((x,i)=><header key={i}><span>{x.cantidad} × {x.nombre}</span><b>{mx(cent(x.precio)*x.cantidad)}</b></header>)}

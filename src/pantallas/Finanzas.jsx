@@ -82,7 +82,7 @@ export default function Finanzas({config}) {
     let vivo = true
     Promise.all([
       leer('ventas','id,fecha,cliente_id,producto_id,cantidad,precio,total,forma_pago,created_at,productos(costo,nombre,presentacion)'),
-      leer('pedidos','id,cliente,productos,estado,entrega,total,anticipo,abonos'),
+      leer('pedidos','id,cliente,cliente_id,productos,estado,entrega,total,anticipo,abonos'),
       leer('clientes','id,nombre'),leer('costos','id,fecha,created_at,categoria,concepto,monto,notas'),
       leer('productos','id,nombre,stock')
     ]).then(datos=>{if (vivo) {resultado(calcular(datos));guardar(datos)}}).catch(()=>{if(vivo) avisar(true)})

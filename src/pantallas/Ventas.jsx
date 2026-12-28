@@ -32,7 +32,7 @@ export function agrupar(ventas, pedidos, clientes) {
   }
   const grupos = []
   for (const p of pedidos) {
-    const id = ids.get(normalizar(p.cliente))
+    const id = p.cliente_id ?? ids.get(normalizar(p.cliente))
     if (!id || !p.productos.length) continue
     const usadas = new Map()
     const filas = p.productos.map(x=>{
@@ -55,7 +55,7 @@ async function historial(pedidos=false) {
   const filas = []
   for (;;) {
     const consulta = pedidos
-      ? supabase.from('pedidos').select('id,cliente,entrega,productos').eq('estado','Entregado').order('id')
+      ? supabase.from('pedidos').select('id,cliente,cliente_id,entrega,productos').eq('estado','Entregado').order('id')
       : supabase.from('ventas').select(SEL).order('fecha', { ascending:false }).order('id', { ascending:false })
     const { data, error } = await consulta.range(filas.length, filas.length+499)
     if (error) return { error }
