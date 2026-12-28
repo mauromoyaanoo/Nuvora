@@ -8,9 +8,9 @@ header img{max-width:42%;height:auto}
 .fila{justify-content:space-between}
 button,input,select{font:inherit;color:inherit;border:1px solid #cedee4;background:white;padding:9px 15px;border-radius:14px;min-height:44px;max-width:100%}
 button{cursor:pointer;font-weight:500}
-button:hover,button[aria-pressed=true]{background:#dfedf2;border-color:#527b91}
+button[aria-pressed=true]{background:#dfedf2;border-color:#527b91}
 button.accion{background:#142f4c;color:white;border:0}
-button.accion:hover{background:#245577}
+@media(hover:hover){button:hover{border-color:#527b91}button.accion:hover{background:#245577}}
 button:disabled{opacity:.55;cursor:wait}
 .portada{border-radius:28px;background:radial-gradient(ellipse 60% 210% at 96% 124%,#86b8c640 42%,transparent 42.5%,transparent 46%,#ffffff60 46.5%,#ffffff60 50%,transparent 50.5%),linear-gradient(120deg,#e4f3f0,#c5deed);padding:clamp(24px,4vw,54px)}
 small{font-size:13px;text-transform:uppercase;letter-spacing:.12em;font-weight:600;color:#3d6572}
@@ -41,7 +41,6 @@ fieldset{padding:0;margin:0;border:0;min-width:0}
 label{display:grid;gap:5px;margin:12px 0;font-size:16px}
 label input,.comprar{width:100%;min-width:0}
 [role=alert]{color:#aa3526}
-@media(max-width:600px){.filtros input{width:100%}.filtros>div{gap:5px}.filtros button{padding:7px 9px;font-size:15px}.texto h2{min-height:auto}.arte{height:151px;padding-bottom:13px}.texto{padding:16px}header button{font-size:15px}}
 
 .entregas p{margin:5px 0 0}
 dialog .entregas{padding:14px;background:#ecf5f6;border-radius:14px;margin-top:16px;font-size:16px}
@@ -51,3 +50,52 @@ label select{width:100%;min-width:0}
 .reusar p{margin:6px 0 0}
 .reusar label{display:flex;align-items:center;gap:12px;font-weight:600;margin:0}
 .reusar input{width:22px;height:22px;min-height:0;flex:none;accent-color:#155845}
+
+:root{color-scheme:light;--superficie:white;scroll-padding-block:88px 100px}
+header{padding-top:calc(10px + env(safe-area-inset-top))}
+main{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+dialog{background:var(--superficie);overflow:auto;scroll-padding-top:78px}
+dialog>.fila{position:sticky;top:-22px;background:var(--superficie);z-index:1;padding-block:12px;margin-top:-12px;border-bottom:1px solid #7ea7b850}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #5798b4;outline-offset:2px}
+@media(prefers-color-scheme:dark){
+  :root{color-scheme:dark;--superficie:#1a2631}
+  body{background:#101820;color:#eff6fa}
+  header{background:#14212bf2;border-color:#314250}
+  header img{filter:brightness(0) invert(1)}
+  article{background:var(--superficie);border-color:#324653}
+  button,input,select{background:#16232e;border-color:#455b6b}
+  input::placeholder{color:#b2c2cd}
+  button[aria-pressed=true]{background:#294b61;border-color:#93c6df}
+  button.accion{background:#a8d9ed;color:#0e2637}
+  @media(hover:hover){button.accion:hover{background:#c1e8f7}}
+  .portada{background:radial-gradient(ellipse 60% 210% at 96% 124%,#85c6d010 42%,transparent 42.5%,transparent 46%,#ffffff09 46.5%,#ffffff09 50%,transparent 50.5%),linear-gradient(120deg,#183538,#1c354e)}
+  p{color:#c7d7e1}
+  small{color:#a1d2df}
+  .arte{background:radial-gradient(ellipse 70px 8px at 50% 89%,#0006,transparent),linear-gradient(145deg,#121e29e8,#172635b5),var(--tinta)}
+  .reusar{background:#16352f;border-color:#31584f;color:#a5e5c7}
+  .reusar input{accent-color:#9ae4c6}
+  dialog .entregas{background:#243946}
+  .linea{border-color:#41505c}
+  [role=alert]{color:#ffaca1}
+  .flotante{box-shadow:0 6px 26px #0009}
+}
+@media(max-width:600px){
+  main{padding-top:16px}
+  .portada,.reusar{padding:18px;border-radius:18px}
+  .reusar,.filtros{margin-top:14px}
+  .filtros{gap:10px;margin-bottom:16px}
+  .filtros input{width:100%}
+  .filtros>div{width:100%;gap:5px}
+  .filtros button{flex:1;padding:7px 4px;font-size:clamp(14px,3.9vw,16px)}
+  header button{font-size:15px;padding-inline:12px}
+  .catalogo{gap:16px}
+  .texto h2{min-height:auto}
+  .arte{height:151px;padding-bottom:13px}
+  .texto{padding:16px}
+  .flotante{width:92%;padding:14px 8px;white-space:normal;bottom:calc(10px + env(safe-area-inset-bottom))}
+  dialog{width:100%;max-width:100%;max-height:92vh;max-height:92dvh;margin:auto 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+  dialog>.fila{top:0;margin:0}
+  .linea button{min-width:44px}
+  label{grid-template-columns:minmax(0,1fr)}
+  .comprar{min-height:50px}
+}
