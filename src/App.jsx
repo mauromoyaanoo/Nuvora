@@ -16,6 +16,7 @@ const SECCIONES = [
   { id: 'finanzas', nombre: 'Finanzas' },
   { id: 'costos', nombre: 'Costos', vacio: 'Sin gastos registrados. Agrega materia prima, envases y transporte para calcular tu margen.' },
   { id: 'clientes', nombre: 'Clientes', vacio: 'Aún no tienes clientes. Sepáralos en hogares y tiendas para dar seguimiento a sus recompras.' },
+  { id: 'prospectos', nombre: 'Prospección' },
   { id: 'proveedores', nombre: 'Proveedores' },
   { id: 'proyectos', nombre: 'Proyectos', vacio: 'Sin proyectos activos. Crea uno, por ejemplo el lanzamiento de un producto nuevo.' },
   { id: 'agenda', nombre: 'Agenda', vacio: 'No hay eventos. Agenda una entrega, una visita o un cobro.' },
@@ -31,6 +32,7 @@ const ICONOS = {
   finanzas: <path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8" />,
   costos: <><circle cx="12" cy="12" r="9" /><path d="M12 7v10M15 9.6c0-1-1.3-1.7-3-1.7s-3 .7-3 1.9 1.3 1.6 3 2 3 .8 3 2-1.3 1.9-3 1.9-3-.8-3-1.8" /></>,
   productos: <path d="m3 7.5 9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9" />,
+  prospectos: <><circle cx="10" cy="8" r="4"/><path d="M2 21a8 8 0 0 1 15-4M19 6v8m-4-4h8"/></>,
   clientes: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.2 2.4 3.5 5.2" /></>,
   proveedores: <><path d="M2 17V5h12v12H8M14 9h4l4 5v3h-2M14 17h2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></>,
   proyectos: <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />,
@@ -137,8 +139,8 @@ function Panel({usuario}) {
 
   const grupos = [
     ['General', SECCIONES.slice(0, 5)],
-    ['Gestión', SECCIONES.slice(5, 9)],
-    ['Organización', SECCIONES.slice(9,-1)],
+    ['Gestión', SECCIONES.slice(5, 10)],
+    ['Organización', SECCIONES.slice(10,-1)],
     ['Sistema', SECCIONES.slice(-1)]
   ]
   const grupo = grupos.find(([, items]) => items.includes(sec))[0]
