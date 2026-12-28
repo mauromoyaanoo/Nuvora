@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { supabase, configured } from './supabase'
 import { preferencias } from './pantallas/Configuracion.jsx'
+import Apariencia from './Apariencia.jsx'
 import Hoy from './pantallas/Hoy.jsx'
 import Productos from './Productos.jsx'
 
@@ -155,7 +156,7 @@ function Panel({usuario}) {
 
   return (
     <div className="panel" onTouchStart={e => {
-      inicio.current = e.touches.length === 1 && !e.target.closest('input,select,textarea,.tabla-reporte') ? e.touches[0] : null
+      inicio.current = e.touches.length === 1 && !e.target.closest('input,select,textarea,.tabla-reporte,.apariencia,.hoy>header') ? e.touches[0] : null
     }} onTouchMove={deslizar} onTouchEnd={deslizar} onTouchCancel={() => { inicio.current = null }}>
       <Entrada />
       <nav aria-label="Secciones">
@@ -175,6 +176,7 @@ function Panel({usuario}) {
         <div className="cab">
           <button className="salir-m" aria-haspopup="dialog" onClick={abrirMenu}>☰ Menú</button>
           {sec.id === 'hoy' ? <h1 className="titulo-hoy"><Marca chica /><span>Hoy</span></h1> : <div><span className="grupo-nav">{grupo}</span><h1>{sec.nombre}</h1></div>}
+          <Apariencia />
         </div>
         {sec.id === 'productos' ? <Productos config={config} /> : Vista ? <Vista key={id} config={config} usuario={usuario} pagina={sec.id} compra={id === 'compras'} /> : (
           <>

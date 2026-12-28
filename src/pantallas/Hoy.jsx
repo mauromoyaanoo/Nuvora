@@ -69,7 +69,7 @@ export default function Hoy({ pagina, config }) {
   return <div className="hoy">
     {portada && <header>
       <p className="nota">Hoy, {ahora.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
-      <h2>{saludo}, {config.nombre}</h2>
+      <h2>{saludo}, <span>{config.nombre}</span></h2>
       {lista && <p>{total === 0 ? 'Estás al día.' : total === 1 ? 'Tienes 1 pendiente que requiere tu atención.' : 'Tienes '+total+' pendientes que requieren tu atención.'}</p>}
     </header>}
     {error && <p className="error" role="alert">{error} <button onClick={() => recargar(n => n+1)}>Reintentar</button></p>}
@@ -90,6 +90,7 @@ export default function Hoy({ pagina, config }) {
         <button disabled={ocupado}>Guardar</button>
       </form>
     </details>
+    <div className={portada?'resumen-dia':'lista-dia'}>
     {lista && [['Urgente',urgentes],['Próximos y sin fecha',resto]].map(([titulo,items]) =>
       !items.length && titulo !== 'Urgente' ? null : <section key={titulo} className="prod-grupo">
         <h2>{titulo} · {items.length}</h2>
@@ -103,5 +104,11 @@ export default function Hoy({ pagina, config }) {
             <form onSubmit={e => guardar(e,x.id)}><button className="secundario" disabled={ocupado}>Completar</button></form>}
         </article>)}
       </section>)}
+    {lista && portada && <section className="prod-grupo pulso">
+      <h2>Prioridad del día</h2>
+      <div style={{'--nivel':(total?100*urgentes.length/total:0)+'%'}}><strong>{urgentes.length}</strong></div>
+      <p className="nota">{urgentes.length} de {total} pendientes urgentes</p>
+    </section>}
+    </div>
   </div>
 }

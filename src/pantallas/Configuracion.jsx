@@ -107,7 +107,7 @@ export default function Configuracion({usuario,config}) {
           <option value="hoy">Hoy</option><option value="inicio">Dashboard</option><option value="ventas">Ventas</option>
           <option value="pedidos">Pedidos</option><option value="finanzas">Finanzas</option>
         </select></label>
-        <p className="nota">Español de México · MXN · Tema automático del dispositivo</p>
+        <p className="nota">Español de México · MXN · Color y fondo en la barra superior</p>
       </>}
       {opciones[grupo] && <>
         <p className="nota">Elige las opciones para nuevos registros. El historial se conserva.</p>
