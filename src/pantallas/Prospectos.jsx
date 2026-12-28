@@ -41,6 +41,7 @@ function revisar(correo){
 const prioridad=p=>p.whatsapp?0:p.correo&&!revisar(p.correo)?1:2
 
 export default function Prospectos(){
+  const [remitente,setRemitente]=useState('')
   const [lista,setLista]=useState(null),[error,setError]=useState('')
   const [id,elegir]=useState(null),[q,buscar]=useState(''),[estado,filtrar]=useState(''),[giro,categoria]=useState(''),[canal,medio]=useState(0)
   const [ocupado,bloquear]=useState(false),[aviso,avisar]=useState('')
@@ -110,6 +111,9 @@ export default function Prospectos(){
       <button onClick={()=>{filtrar('Seguimiento');medio(0);categoria('');buscar('');elegir(null)}} disabled={ocupado}>Seguimientos para hoy o vencidos · {contar(x=>vence(x,hoy))}</button>
     </div>
     <fieldset disabled={ocupado}>
+      <label>Tu cuenta de Gmail
+        <input type="email" placeholder="Deja vacío para elegir en Google" value={remitente} onChange={e=>setRemitente(e.target.value.trim())}/>
+      </label>
       <div className="campos">
         <label>Buscar<input type="search" placeholder="Negocio, zona o contacto" value={q} onChange={e=>buscar(e.target.value)}/></label>
         <label>Canal<select value={canal} onChange={e=>medio(+e.target.value)}>{canales.map((c,i)=><option key={c} value={i}>{c}</option>)}</select></label>
@@ -119,13 +123,13 @@ export default function Prospectos(){
       <div className="acciones"><button onClick={()=>{buscar('');medio(0);categoria('');filtrar('');elegir(null)}}>Limpiar filtros</button><span role="status">{aviso}</span></div>
       {p?<><label>Prospecto {indice+1} de {visibles.length}<select value={p.id} onChange={e=>elegir(+e.target.value)}>{visibles.map(x=><option key={x.id} value={x.id}>{x.nombre} · {x.zona}</option>)}</select></label>
         <div className="acciones"><button disabled={!indice} onClick={()=>elegir(visibles[indice-1].id)}>Anterior</button><button disabled={visibles.length<2} onClick={()=>elegir(siguiente.id)}>Siguiente →</button></div>
-        <Ficha key={p.id} {...{p,guardar,error,ocupado,hoy}}/>
+        <Ficha remitente={remitente} key={p.id} {...{p,guardar,error,ocupado,hoy}}/>
       </>:<p className="vacio">No hay coincidencias con estos filtros.</p>}
     </fieldset>
   </div>
 }
 
-function Ficha({p,guardar,error,ocupado,hoy}){
+function Ficha({remitente,p,guardar,error,ocupado,hoy}){
   const [wa,setWa]=useState(p.whatsapp),[correo,setCorreo]=useState(p.correo),[estado,setEstado]=useState(p.estado)
   const [texto,editar]=useState(mensajeInicial)
   const numero=wa||p.telefono
@@ -145,7 +149,10 @@ function Ficha({p,guardar,error,ocupado,hoy}){
   }
   const destino=encodeURIComponent(correo).replace('%40','@')
   const asunto=encodeURIComponent('NÚVORA · Productos de limpieza para '+p.nombre)
-  const gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+destino+(corto?'':'&su='+asunto+'&body='+mensaje)
+  const borrador='https://mail.google.com/mail/?view=cm&fs=1&to='+destino+(corto?'':'&su='+asunto+'&body='+mensaje)
+  const cuentaValida=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(remitente)
+  const gmail=cuentaValida ? borrador+'&authuser='+encodeURIComponent(remitente)
+    : 'https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(borrador)
   const correoApp='mailto:'+destino+(corto?'':'?subject='+asunto+'&body='+mensaje.replaceAll('%0A','%0D%0A'))
   const activo=estado!=='No contactar'&&p.estado!=='No contactar'
   return <form className="ficha" onSubmit={guardar}>
@@ -167,9 +174,9 @@ function Ficha({p,guardar,error,ocupado,hoy}){
       <div className="acciones">
         {texto.trim()&&/^\d{10}$/.test(numero)&&<a className="destacado" href={'https://wa.me/52'+numero+(corto?'':'?text='+mensaje)} target="_blank" rel="noreferrer">{wa?'Abrir WhatsApp':'Probar WhatsApp · sin verificar'}</a>}
         {texto.trim()&&correo&&!alerta&&<>
-          <a className="destacado" target="_blank" rel="noopener noreferrer" href={gmail}>Abrir Gmail</a>
+          <a className="destacado" target="_blank" rel="noopener noreferrer" href={gmail}>{cuentaValida?'Abrir Gmail':'Elegir cuenta en Google'}</a>
           <a target="_blank" rel="noopener noreferrer" href={correoApp}>Usar app de correo</a>
-          <small>Gmail abre en otra pestaña. Para usar la app instalada, configura Gmail como predeterminado para enlaces de correo (MAILTO).</small>
+          <small>Gmail abre en otra pestaña. Inicia sesión con la cuenta elegida y revisa «De» antes de enviar. La app de correo usa su propia cuenta.</small>
         </>}
         {p.instagram&&<a target="_blank" rel="noreferrer" href={'https://www.instagram.com/'+p.instagram+'/'}>Instagram</a>}
         <a href={'tel:+52'+p.telefono}>Llamar</a>
