@@ -34,7 +34,7 @@ function Fila({ p, onSaved }) {
   )
 }
 
-export default function Productos() {
+export default function Productos({config}) {
   const [buscar, buscarPor] = useState('')
   const [estado, filtrar] = useState('')
   const [tam, elegir] = useState('')
@@ -109,7 +109,8 @@ export default function Productos() {
       {Object.entries(grupos).sort(([a],[b])=>a.localeCompare(b,'es')).map(([nombre,items]) => (
         <article className="prod-grupo existencia" key={nombre}>
           <header><h2>{nombre}</h2><strong>{bases.get(nombre).stock} L disponibles</strong></header>
-          <progress style={{width:'100%',accentColor:'var(--acento)'}} aria-label={'Litros de '+nombre} max={Math.max(20,bases.get(nombre).stock)} value={bases.get(nombre).stock}/>
+          {Number(bases.get(nombre).stock)<=config.minimo && <p className="pendiente">{Number(bases.get(nombre).stock)===0?'Agotado':'Nivel bajo · Reponer pronto'}</p>}
+          <progress style={{width:'100%',accentColor:'var(--acento)'}} aria-label={'Litros de '+nombre} max={Math.max(config.capacidad,bases.get(nombre).stock)} value={bases.get(nombre).stock}/>
           <p className="nota">Bote de 20 L · Todas las presentaciones comparten estos litros.</p>
           <details>
             <summary>Ajustar litros y precios</summary>

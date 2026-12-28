@@ -73,7 +73,7 @@ function Cuadro({titulo,filas,total,nota}) {
   </section>
 }
 
-export default function Finanzas() {
+export default function Finanzas({config}) {
   const [ver,mostrar] = useState(false)
   const [datos,guardar] = useState(null)
   const [r,resultado] = useState(null)
@@ -96,7 +96,7 @@ export default function Finanzas() {
       <button aria-pressed={!ver} onClick={()=>mostrar(false)}>Resumen</button>
       <button aria-pressed={ver} onClick={()=>mostrar(true)}>Reportes</button>
     </div>
-    {ver ? <Reportes datos={datos} calcular={calcular}/> : <>
+    {ver ? <Reportes negocio={config.negocio} datos={datos} calcular={calcular}/> : <>
     <p className="nota">Resumen histórico · MXN</p>
     <div className="indicadores">
       {[['Ingresos por ventas',r.ingreso],['Dinero cobrado',r.cobrado],['Utilidad neta estimada',r.neta]].map(([nombre,n])=>

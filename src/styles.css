@@ -327,3 +327,18 @@ dialog .salir{margin-top:16px}
 .tabla-reporte th{position:sticky;top:0;background:var(--campo);white-space:nowrap}
 .tabla-reporte tr:nth-child(even){background:var(--borde)}
 @media(max-width:760px){.panel:has(.tabla-reporte){touch-action:auto}}
+
+.sistema{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px}
+.lista-ajustes{display:none}
+.sistema form{display:grid;gap:16px;min-width:0}
+.sistema form p{margin:0!important}
+.sistema .opcion{flex-direction:row;align-items:center;gap:12px;min-height:44px}
+.opcion input{width:22px;height:22px;accent-color:var(--boton)}
+@media(min-width:980px){
+  .sistema{grid-template-columns:minmax(260px,1fr) minmax(0,2fr)}
+  .selector-ajustes{display:none}
+  .lista-ajustes{display:grid;gap:4px}
+  .lista-ajustes button{text-align:left;background:transparent;color:var(--texto);padding:10px 14px}
+  .lista-ajustes small{display:block;color:var(--suave);font-weight:400}
+  .lista-ajustes button[aria-pressed=true]{background:var(--vidrio);box-shadow:var(--sombra),inset 3px 0 var(--acento)}
+}

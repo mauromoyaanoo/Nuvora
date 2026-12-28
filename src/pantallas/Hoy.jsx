@@ -4,7 +4,7 @@ import { supabase } from '../supabase'
 const fechaLocal = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-')
 const tipos = ['Tarea','Compra','Entrega','Proyecto']
 
-export default function Hoy({ pagina }) {
+export default function Hoy({ pagina, config }) {
   const [ahora, reloj] = useState(new Date())
   const [lista, poner] = useState(null)
   const [error, avisar] = useState('')
@@ -69,7 +69,7 @@ export default function Hoy({ pagina }) {
   return <div className="hoy">
     {portada && <header>
       <p className="nota">Hoy, {ahora.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
-      <h2>{saludo}, Mauro</h2>
+      <h2>{saludo}, {config.nombre}</h2>
       {lista && <p>{total === 0 ? 'Estás al día.' : total === 1 ? 'Tienes 1 pendiente que requiere tu atención.' : 'Tienes '+total+' pendientes que requieren tu atención.'}</p>}
     </header>}
     {error && <p className="error" role="alert">{error} <button onClick={() => recargar(n => n+1)}>Reintentar</button></p>}

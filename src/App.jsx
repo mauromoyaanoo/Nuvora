@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { supabase, configured } from './supabase'
+import { preferencias } from './pantallas/Configuracion.jsx'
 import Hoy from './pantallas/Hoy.jsx'
 import Productos from './Productos.jsx'
 
@@ -18,6 +19,7 @@ const SECCIONES = [
   { id: 'proyectos', nombre: 'Proyectos', vacio: 'Sin proyectos activos. Crea uno, por ejemplo el lanzamiento de un producto nuevo.' },
   { id: 'agenda', nombre: 'Agenda', vacio: 'No hay eventos. Agenda una entrega, una visita o un cobro.' },
   { id: 'bitacora', nombre: 'Bitácora', vacio: 'Tu bitácora está en blanco. Anota qué hiciste hoy y qué aprendiste.' },
+  { id: 'configuracion', nombre: 'Configuración' },
 ]
 
 const ICONOS = {
@@ -32,6 +34,7 @@ const ICONOS = {
   proveedores: <><path d="M2 17V5h12v12H8M14 9h4l4 5v3h-2M14 17h2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></>,
   proyectos: <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />,
   agenda: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
+  configuracion: <><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></>,
   bitacora: <path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6zM6 3.5v17M10 8h5M10 12h5" />,
   salir: <path d="M10 4H6a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 6 20h4M15 8l4 4-4 4M19 12H9" />,
 }
@@ -86,7 +89,9 @@ function Login() {
   )
 }
 
-function Panel() {
+function Panel({usuario}) {
+  const config = preferencias(usuario)
+  const principal = ['hoy','inicio','ventas','pedidos','finanzas'].includes(config.inicio) ? config.inicio : 'hoy'
   const menu = useRef(null)
   const inicio = useRef(null)
   function abrirMenu() {
@@ -104,18 +109,18 @@ function Panel() {
     else if (dx < 0) menu.current.close()
   }
   const movil = () => matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1024px)').matches
-  const [id, setId] = useState(() => movil() ? 'hoy' : location.hash.slice(1) || 'hoy')
+  const [id, setId] = useState(() => movil() ? principal : location.hash.slice(1) || principal)
   useEffect(() => {
-    function abrirHoy() {
+    function abrirInicio() {
       if (!movil()) return
       menu.current?.close()
-      history.replaceState(null, '', '#hoy')
-      setId('hoy')
+      history.replaceState(null, '', '#'+principal)
+      setId(principal)
       window.scrollTo(0, 0)
     }
-    abrirHoy()
+    abrirInicio()
     const navegar = () => { setId(location.hash.slice(1) || 'hoy'); window.scrollTo(0, 0) }
-    const restaurar = e => { if (e.persisted) abrirHoy() }
+    const restaurar = e => { if (e.persisted) abrirInicio() }
     addEventListener('pageshow', restaurar)
     addEventListener('hashchange', navegar)
     return () => {
@@ -132,7 +137,8 @@ function Panel() {
   const grupos = [
     ['General', SECCIONES.slice(0, 5)],
     ['Gestión', SECCIONES.slice(5, 9)],
-    ['Organización', SECCIONES.slice(9)]
+    ['Organización', SECCIONES.slice(9,-1)],
+    ['Sistema', SECCIONES.slice(-1)]
   ]
   const grupo = grupos.find(([, items]) => items.includes(sec))[0]
   const enlaces = ([titulo, items]) => (
@@ -159,7 +165,7 @@ function Panel() {
       </nav>
       <dialog ref={menu} aria-label="Secciones" onClick={e => { if (e.target === menu.current && e.clientX > menu.current.getBoundingClientRect().right) menu.current.close() }}>
         <form method="dialog" className="perfil-menu">
-          <div><Marca chica /><strong>Mauro</strong></div>
+          <div><Marca chica /><strong>{config.nombre}</strong></div>
           <button className="secundario" aria-label="Cerrar menú">✕</button>
         </form>
         <ul>{grupos.map(enlaces)}</ul>
@@ -170,7 +176,7 @@ function Panel() {
           <button className="salir-m" aria-haspopup="dialog" onClick={abrirMenu}>☰ Menú</button>
           {sec.id === 'hoy' ? <h1 className="titulo-hoy"><Marca chica /><span>Hoy</span></h1> : <div><span className="grupo-nav">{grupo}</span><h1>{sec.nombre}</h1></div>}
         </div>
-        {sec.id === 'productos' ? <Productos /> : Vista ? <Vista key={id} pagina={sec.id} compra={id === 'compras'} /> : (
+        {sec.id === 'productos' ? <Productos config={config} /> : Vista ? <Vista key={id} config={config} usuario={usuario} pagina={sec.id} compra={id === 'compras'} /> : (
           <>
             <div className="vacio"><Chip n={sec.id} /><p>{sec.vacio}</p></div>
             <p className="nota">Próximamente.</p>
@@ -195,5 +201,5 @@ export default function App() {
       <p>Faltan las llaves de Supabase. Copia <code>.env.example</code> a <code>.env</code> y llena las dos variables.</p></div></main>
   )
   if (sesion === undefined) return null
-  return sesion ? <Panel /> : <Login />
+  return sesion ? <Panel usuario={sesion.user} /> : <Login />
 }

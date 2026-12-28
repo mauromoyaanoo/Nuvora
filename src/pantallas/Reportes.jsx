@@ -72,11 +72,11 @@ function construir(tipo,[ventas,pedidos,clientes,gastos,productos],inicio,fin,ca
     nota:'Una fila por producto. El folio agrupa cada operación. Hora de captura en México central.'}
 }
 
-async function exportar(tipo,periodo,{columnas,filas,dinero=[],nota}) {
+async function exportar(negocio,tipo,periodo,{columnas,filas,dinero=[],nota}) {
   const {default:ExcelJS} = await import('exceljs')
   const libro = new ExcelJS.Workbook()
   const hoja = libro.addWorksheet(tipo,{views:[{state:'frozen',ySplit:4,xSplit:1}]})
-  for (const [i,t] of ['NUVORA · '+tipo,periodo,nota].entries()) {
+  for (const [i,t] of [negocio+' · '+tipo,periodo,nota].entries()) {
     hoja.mergeCells(i+1,1,i+1,columnas.length)
     const celda = hoja.getCell(i+1,1)
     celda.value = t
@@ -106,7 +106,7 @@ async function exportar(tipo,periodo,{columnas,filas,dinero=[],nota}) {
   setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
 
-export default function Reportes({datos,calcular}) {
+export default function Reportes({negocio,datos,calcular}) {
   const [tipo,cambiar] = useState('Ventas')
   const [periodo,elegir] = useState('Mes')
   const [desde,inicio] = useState(fecha(new Date()))
@@ -120,7 +120,7 @@ export default function Reportes({datos,calcular}) {
   async function descargar() {
     esperar(true)
     avisar(false)
-    try { await exportar(tipo,etiqueta,reporte) }
+    try { await exportar(negocio,tipo,etiqueta,reporte) }
     catch { avisar(true) }
     finally { esperar(false) }
   }

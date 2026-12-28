@@ -64,7 +64,9 @@ async function historial(pedidos=false) {
   }
 }
 
-export default function Ventas() {
+export default function Ventas({config}) {
+  const mostrador = config.canales.includes('mostrador')
+  const inicial = () => ({...nuevo(),forma_pago:config.pagos[0]})
   const [q, filtrar] = useState(filtros)
   const [limite, ampliar] = useState(30)
   const [abierto, abrir] = useState(true)
@@ -75,14 +77,14 @@ export default function Ventas() {
   const [pedidos, setPedidos] = useState([])
   const grupos = useMemo(()=>agrupar(ventas || [],pedidos,clientes),[ventas,pedidos,clientes])
   const [error, setError] = useState('')
-  const [f, setF] = useState(nuevo())
+  const [f, setF] = useState(inicial)
   const [borrar, setBorrar] = useState(null)
   const set = k => e => setF({ ...f, [k]: e.target.value })
 
   useEffect(() => {
     Promise.all([
       historial(),
-      supabase.from('clientes').select('id, nombre').order('nombre'),
+      supabase.from('clientes').select('id, nombre, tipo').order('nombre'),
       supabase.from('productos').select('id, nombre, presentacion, precio, stock'),
       historial(true),
     ]).then(([v, c, p, pedidos]) => {
@@ -115,7 +117,7 @@ export default function Ventas() {
       filtrar(filtros)
       abrir(false)
       moverLitros(data, -1)
-      setF({ ...nuevo(), fecha: f.fecha })
+      setF({ ...inicial(), fecha: f.fecha })
     }
   }
 
@@ -166,9 +168,9 @@ export default function Ventas() {
       {abierto && <form className="prod-nuevo" onSubmit={agregar}>
         <label>Fecha<input type="date" required value={f.fecha} onChange={set('fecha')} /></label>
         <label>Cliente
-          <select value={f.cliente_id} onChange={set('cliente_id')} style={sel}>
-            <option value="">Sin cliente (mostrador)</option>
-            {clientes.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+          <select required={!mostrador} value={f.cliente_id} onChange={set('cliente_id')} style={sel}>
+            <option value="">{mostrador?'Sin cliente (mostrador)':'Selecciona cliente'}</option>
+            {clientes.filter(c=>config.canales.includes(c.tipo)).map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
           </select>
         </label>
         <label>Producto
@@ -181,7 +183,7 @@ export default function Ventas() {
         <label>Precio c/u ($)<input type="number" min="0" step="0.5" required inputMode="decimal" value={f.precio} onChange={set('precio')} /></label>
         <label>Forma de pago
           <select value={f.forma_pago} onChange={set('forma_pago')} style={sel}>
-            {PAGOS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+            {PAGOS.filter(([k])=>config.pagos.includes(k)).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
           </select>
         </label>
         {elegido && <p className={litros>disponibles?'error':'nota'}>

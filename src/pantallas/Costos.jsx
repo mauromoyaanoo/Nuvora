@@ -24,9 +24,10 @@ async function resumenMensual() {
   }
 }
 
-export default function Costos({ compra }) {
+export default function Costos({ compra, config }) {
+  const inicial = () => ({...nuevo(),categoria:config.categorias[0]})
   const [datos, setDatos] = useState(null)
-  const [f, setF] = useState(() => compra ? { ...nuevo(), concepto: 'Compra de ' } : nuevo())
+  const [f, setF] = useState(() => compra ? { ...inicial(), concepto: 'Compra de ' } : inicial())
   const [error, setError] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [borrar, setBorrar] = useState(null)
@@ -57,7 +58,7 @@ export default function Costos({ compra }) {
     try {
       const { error } = await operacion
       if (error) throw error
-      if (limpiar) setF(nuevo())
+      if (limpiar) setF(inicial())
       await cargar()
     } catch (err) {
       setError('No se pudo guardar el cambio. ' + err.message)
@@ -101,7 +102,7 @@ export default function Costos({ compra }) {
         <label>Concepto<input disabled={ocupado} required value={f.concepto} onChange={set('concepto')} /></label>
         <label>Categoría
           <select disabled={ocupado} style={sel} value={f.categoria} onChange={set('categoria')}>
-            {categorias.map(c => <option key={c} value={c}>{titulo(c)}</option>)}
+            {config.categorias.map(c => <option key={c} value={c}>{titulo(c)}</option>)}
           </select>
         </label>
         <label>Monto ($)<input disabled={ocupado} type="number" required min="0.01" step="0.01" inputMode="decimal" value={f.monto} onChange={set('monto')} /></label>
