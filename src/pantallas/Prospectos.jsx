@@ -3,19 +3,33 @@ import { supabase } from '../supabase'
 
 const estados=['Por contactar','Contactado','Interesado','Cotizado','Cliente','Sin interés','No contactar']
 const canales=['Todos los canales','WhatsApp registrado','Con correo','WhatsApp por verificar','Instagram']
-const ofertas={
-  'Tienda pequeña':'multiusos de lavanda, pino y cloro para reventa',
-  'Restaurante pequeño':'lavatrastes y desengrasante de cocina',
-  'Restaurante grande':'lavatrastes y desengrasante de cocina',
-  Gimnasio:'jabón para manos y limpiavidrios',
-  Hotel:'detergente para ropa de color y multiusos de lavanda',
-  Autolavado:'jabón para manos y limpiavidrios para sus instalaciones'
-}
+const mensajeInicial=`Hola, ¡buen día! 👋🏻
+
+Mi nombre es Mauro y soy parte de NÚVORA, una empresa tapatía dedicada a la venta de productos de limpieza para hogares y negocios. 💧
+
+Nos gustaría ser parte de sus proveedores y ayudarles a reducir sus gastos de limpieza sin descuidar la calidad.
+
+Contamos con:
+
+✅ Productos en presentaciones de 1, 5 y 20 litros.
+✅ Precios especiales por volumen.
+✅ Entregas a domicilio.
+✅ Ahorro adicional al reutilizar sus envases.
+✅ Atención personalizada y suministro recurrente.
+
+Nos encantaría prepararles una cotización sin compromiso, adaptada al consumo y las necesidades de su negocio.
+
+¿Me podrían apoyar con el contacto de la persona encargada de compras o del abastecimiento de productos de limpieza?
+
+Quedo atento. ¡Excelente día! 🙌🏻
+
+NÚVORA 💧
+Menos plástico, más limpieza.`
 const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const vence=(p,hoy)=>p.seguimiento && p.seguimiento<=hoy && p.estado!=='No contactar'
 const prioridad=p=>p.whatsapp?0:p.correo?1:2
 
-export default function Prospectos({config}){
+export default function Prospectos(){
   const [lista,setLista]=useState(null),[error,setError]=useState('')
   const [id,elegir]=useState(null),[q,buscar]=useState(''),[estado,filtrar]=useState(''),[giro,categoria]=useState(''),[canal,medio]=useState(0)
   const [ocupado,bloquear]=useState(false),[aviso,avisar]=useState('')
@@ -83,15 +97,15 @@ export default function Prospectos({config}){
       <div className="acciones"><button onClick={()=>{buscar('');medio(0);categoria('');filtrar('');elegir(null)}}>Limpiar filtros</button><span role="status">{aviso}</span></div>
       {p?<><label>Prospecto {indice+1} de {visibles.length}<select value={p.id} onChange={e=>elegir(+e.target.value)}>{visibles.map(x=><option key={x.id} value={x.id}>{x.nombre} · {x.zona}</option>)}</select></label>
         <div className="acciones"><button disabled={!indice} onClick={()=>elegir(visibles[indice-1].id)}>Anterior</button><button disabled={visibles.length<2} onClick={()=>elegir(siguiente.id)}>Siguiente →</button></div>
-        <Ficha key={p.id} {...{p,guardar,error,ocupado,hoy}} asesor={config?.nombre||'Mauro'}/>
+        <Ficha key={p.id} {...{p,guardar,error,ocupado,hoy}}/>
       </>:<p className="vacio">No hay coincidencias con estos filtros.</p>}
     </fieldset>
   </div>
 }
 
-function Ficha({p,guardar,error,ocupado,hoy,asesor}){
+function Ficha({p,guardar,error,ocupado,hoy}){
   const [wa,setWa]=useState(p.whatsapp),[correo,setCorreo]=useState(p.correo),[estado,setEstado]=useState(p.estado)
-  const [texto,editar]=useState('¡Hola, equipo de '+p.nombre+'! Soy '+asesor+' de NÚVORA. Entregamos '+(ofertas[p.giro]||'productos de limpieza')+' en Guadalajara y ofrecemos descuento por rellenado. ¿Con quién puedo compartir una cotización sin compromiso?')
+  const [texto,editar]=useState(mensajeInicial)
   const numero=wa||p.telefono
   const mensaje=encodeURIComponent(texto)
   const activo=estado!=='No contactar'&&p.estado!=='No contactar'
