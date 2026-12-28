@@ -4,6 +4,18 @@ import './tienda.css'
 
 const mx = n => (n/100).toLocaleString('es-MX',{style:'currency',currency:'MXN'})
 const fecha = dias => new Date(Date.now()+dias*86400000).toLocaleDateString('sv-SE',{timeZone:'America/Mexico_City'})
+const diasEntrega = Array.from({length:61},(_,i)=>fecha(i))
+  .filter(d=>[3,6].includes(new Date(d+'T12:00:00Z').getUTCDay()))
+const formato = new Intl.DateTimeFormat('es-MX',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})
+
+function Entregas(){
+  return <div className="entregas">
+    <b>Entregas a domicilio los miércoles y sábados</b>
+    <p>Envío gratis en Bugambilias, ITESO, El Palomar y Nueva Galicia. En otras zonas, el envío tiene un costo adicional.</p>
+    <p>Solo aceptamos <b>transferencia o efectivo</b>.</p>
+  </div>
+}
+
 const normal = s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const categorias = ['Todos','Hogar','Ropa','Cocina','Manos']
 const tipo = s => /suavizante|detergente/i.test(s)?'Ropa':/trastes|cocina/i.test(s)?'Cocina':/manos/i.test(s)?'Manos':'Hogar'
@@ -85,15 +97,15 @@ function Tienda(){
     <header><div className="fila ancho"><img width="150" height="50" src="../NUVORA_horizontal_azul.png" alt="Nuvora"/>
       <button className="accion" onClick={()=>dialogo.current.showModal()}>Mi pedido · {piezas}</button></div></header>
     <main className="ancho">
-      <section className="portada"><small>Catálogo Nuvora</small><h1>Limpieza para tu día a día.</h1>
-      <p>Elige tus productos y la fecha que prefieres. Te contactaremos para confirmar la entrega.</p></section>
+      <section className="portada"><small>Catálogo Nuvora</small><h1>Menos plástico, más limpieza.</h1>
+      <Entregas/></section>
       <div className="fila filtros">
         <div>{categorias.map(c=><button key={c} aria-pressed={c===grupo} onClick={()=>filtrar(c)}>{c}</button>)}</div>
         <input type="search" placeholder="Buscar producto" aria-label="Buscar producto" value={q} onChange={e=>buscar(e.target.value)}/>
       </div>
       {fallo?<p role="alert">No pudimos cargar el catálogo. <button onClick={()=>location.reload()}>Reintentar</button></p>:!lista?<p>Cargando productos…</p>:!productos.length?<p>No hay productos con esos filtros.</p>:null}
       <div className="catalogo">{productos.map(([n,ops])=><Producto key={n} nombre={n} color={tonos[[...grupos.keys()].indexOf(n)%tonos.length]} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
-      <p>Precios en MXN. Imágenes ilustrativas. Disponibilidad y envío por confirmar.</p>
+      <p>Precios en MXN. Imágenes ilustrativas. Disponibilidad por confirmar. Gracias por elegir Nuvora.</p>
     </main>
     {piezas>0&&<button className="flotante accion" aria-live="polite" onClick={()=>dialogo.current.showModal()}>Ver pedido · {piezas}　 {mx(total)} →</button>}
     <dialog ref={dialogo} aria-label="Mi pedido" onCancel={e=>{if(enviando)e.preventDefault()}} onClose={()=>confirmar('')}>
@@ -109,9 +121,15 @@ function Tienda(){
           <h3 className="fila">Total de productos <span>{mx(total)}</span></h3>
           <label>Nombre<input required name="cliente_web" autoComplete="name" minLength="2" maxLength="90"/></label>
           <label>Celular de 10 dígitos<input required name="telefono" type="tel" autoComplete="tel-national" pattern="[0-9]{10}" maxLength="10" inputMode="numeric"/></label>
-          <label>Fecha de entrega preferida<input required name="fecha" type="date" min={fecha(0)} max={fecha(60)}/></label>
+          <Entregas/>
+          <label>Fecha de entrega preferida
+            <select name="fecha" required defaultValue="">
+              <option value="" disabled>Elige miércoles o sábado</option>
+              {diasEntrega.map(d=><option key={d} value={d}>{formato.format(new Date(d+'T12:00:00Z'))}</option>)}
+            </select>
+          </label>
           <label>Dirección de entrega (opcional)<input name="direccion" autoComplete="street-address" maxLength="240"/></label>
-          <p>Usaremos tus datos para atender tu pedido. No se realiza ningún cargo en línea. Confirmaremos disponibilidad y costo de envío contigo.</p>
+          <p>Usaremos tus datos para atender tu pedido. No se realiza ningún cargo en línea. Confirmaremos disponibilidad y, si aplica, el costo del envío antes de entregar.</p>
           {error&&<p role="alert">{error}</p>}
           <button className="accion comprar">{enviando?'Enviando…':'Comprar · '+mx(total)}</button>
         </fieldset>

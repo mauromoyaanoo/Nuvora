@@ -6,7 +6,7 @@ header{position:sticky;top:0;z-index:2;background:#ffffffee;backdrop-filter:blur
 header img{max-width:42%;height:auto}
 .fila,.tamanos,.filtros>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .fila{justify-content:space-between}
-button,input{font:inherit;color:inherit;border:1px solid #cedee4;background:white;padding:9px 15px;border-radius:14px;min-height:44px;max-width:100%}
+button,input,select{font:inherit;color:inherit;border:1px solid #cedee4;background:white;padding:9px 15px;border-radius:14px;min-height:44px;max-width:100%}
 button{cursor:pointer;font-weight:500}
 button:hover,button[aria-pressed=true]{background:#dfedf2;border-color:#527b91}
 button.accion{background:#142f4c;color:white;border:0}
@@ -42,3 +42,7 @@ label{display:grid;gap:5px;margin:12px 0;font-size:16px}
 label input,.comprar{width:100%;min-width:0}
 [role=alert]{color:#aa3526}
 @media(max-width:600px){.filtros input{width:100%}.filtros>div{gap:5px}.filtros button{padding:7px 9px;font-size:15px}.texto h2{min-height:auto}.arte{height:151px;padding-bottom:13px}.texto{padding:16px}header button{font-size:15px}}
+
+.entregas p{margin:5px 0 0}
+dialog .entregas{padding:14px;background:#ecf5f6;border-radius:14px;margin-top:16px;font-size:16px}
+label select{width:100%;min-width:0}
