@@ -71,7 +71,7 @@ function Login() {
     e.preventDefault()
     setError(''); setCargando(true)
     const { error } = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave })
-    if (error) setError(error.message)
+    if (error) setError('No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.')
     setCargando(false)
   }
 
@@ -187,6 +187,35 @@ function Panel({usuario}) {
   )
 }
 
+function Acceso({sesion}) {
+  const [estado, cambiar] = useState('verificando')
+  useEffect(() => {
+    let activo = true
+    let ultima = 0
+    async function verificar() {
+      const intento = ++ultima
+      const {data,error} = await supabase.rpc('acceso_nuvora')
+      if (!activo || intento !== ultima) return
+      cambiar(!error && data === true ? 'permitido' : 'bloqueado')
+    }
+    verificar()
+    const intervalo = setInterval(verificar, 60000)
+    window.addEventListener('focus', verificar)
+    return () => {
+      activo = false
+      clearInterval(intervalo)
+      window.removeEventListener('focus', verificar)
+    }
+  }, [])
+  if (estado === 'permitido') return <Panel usuario={sesion.user} />
+  return <main className="login"><div className="aviso"><Marca />
+    {estado === 'verificando' ? <p>Verificando acceso…</p> : <>
+      <p role="alert">No se pudo validar el acceso. Revisa tu conexión o vuelve a iniciar sesión.</p>
+      <button onClick={()=>location.reload()}>Volver al inicio</button>
+    </>}
+  </div></main>
+}
+
 export default function App() {
   const [sesion, setSesion] = useState(undefined)
   useEffect(() => {
@@ -201,5 +230,5 @@ export default function App() {
       <p>Faltan las llaves de Supabase. Copia <code>.env.example</code> a <code>.env</code> y llena las dos variables.</p></div></main>
   )
   if (sesion === undefined) return null
-  return sesion ? <Panel usuario={sesion.user} /> : <Login />
+  return sesion ? <Acceso key={sesion.user.id} sesion={sesion} /> : <Login />
 }

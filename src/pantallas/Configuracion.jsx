@@ -124,7 +124,7 @@ export default function Configuracion({usuario,config}) {
       {grupo==='usuarios' ? <>
         <p>{config.nombre} · {usuario.email}</p>
         <p className="nota">Cuenta actual · Último acceso {new Date(usuario.last_sign_in_at).toLocaleString('es-MX')}</p>
-        <p>Las cuentas autenticadas comparten clientes, ventas, productos y gastos. Define permisos antes de invitar empleados.</p>
+        <p>Acceso exclusivo de la cuenta titular. El registro de nuevas cuentas está cerrado.</p>
         <a href="https://supabase.com/dashboard/project/rnccxruhixpbrhrbfmxd/auth/users" target="_blank" rel="noopener noreferrer">Administrar cuentas en Supabase ↗</a>
       </> : <button disabled={ocupado}>{ocupado?'Guardando…':grupo==='seguridad'?'Cambiar contraseña':'Guardar cambios'}</button>}
       {grupo==='seguridad' && <button disabled={ocupado} formNoValidate className="secundario" value="sesiones">Cerrar las otras sesiones</button>}
