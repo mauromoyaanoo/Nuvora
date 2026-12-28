@@ -378,3 +378,15 @@ dialog .salir{margin-top:16px}
   .apariencia button{padding:7px 9px;font-size:.86rem;flex-grow:1;justify-content:center}
   .hoy>header{min-height:210px}
 }
+
+.apariencia select{height:42px;font-size:.94rem;border-radius:14px;cursor:pointer;background:var(--campo)}
+.apariencia>select{width:auto}
+.paleta{position:relative}
+.paleta i{position:absolute;left:10px;top:13px;pointer-events:none}
+.paleta select{padding-left:32px}
+@media(max-width:760px){
+  .apariencia .paleta{flex:1.35}
+  .apariencia>select{flex:1}
+  .apariencia select{font-size:.86rem;padding-right:2px}
+  .apariencia button{flex:0 0 42px}
+}
