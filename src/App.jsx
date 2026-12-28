@@ -52,8 +52,8 @@ const Marca = ({ chica }) => {
   const logo = chica ? 'horizontal' : 'vertical'
   return (
     <picture className={chica ? 'marca chica' : 'marca'}>
-      <source media="(prefers-color-scheme: dark)" srcSet={`./NUVORA_${logo}_blanco.png`} />
-      <img src={`./NUVORA_${logo}_azul.png`} alt="Nuvora" />
+      <source media="(prefers-color-scheme: dark)" srcSet={`./NUVORA_${logo}_blanco.png?v=acentuada`} />
+      <img src={`./NUVORA_${logo}_azul.png?v=acentuada`} alt="NÚVORA" />
     </picture>
   )
 }

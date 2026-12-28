@@ -36,7 +36,7 @@ function Producto({nombre,opciones,color,agregar}) {
   const p=opciones[pos]
   return <article style={{'--tinta':color}}>
     <div className="arte" aria-hidden="true">
-      <div className="envase"><b>♢</b>NUVORA<small>{p.presentacion}</small></div>
+      <div className="envase"><b>♢</b>NÚVORA<small>{p.presentacion}</small></div>
     </div>
     <div className="texto">
       <small>{tipo(nombre)}</small>
@@ -95,10 +95,10 @@ function Tienda(){
     } finally {esperar(false)}
   }
   return <>
-    <header><div className="fila ancho"><img width="150" height="50" src="../NUVORA_horizontal_azul.png" alt="Nuvora"/>
+    <header><div className="fila ancho"><img width="150" height="50" src="../NUVORA_horizontal_azul.png?v=acentuada" alt="NÚVORA"/>
       <button className="accion" onClick={()=>dialogo.current.showModal()}>Mi pedido · {piezas}</button></div></header>
     <main className="ancho">
-      <section className="portada"><small>Catálogo Nuvora</small><h1>Menos plástico, más limpieza.</h1>
+      <section className="portada"><small>Catálogo NÚVORA</small><h1>Menos plástico, más limpieza.</h1>
       <Entregas/></section>
       <section className="reusar">
         <h2>Reutiliza tus envases y paga menos</h2>
@@ -110,12 +110,12 @@ function Tienda(){
       </div>
       {fallo?<p role="alert">No pudimos cargar el catálogo. <button onClick={()=>location.reload()}>Reintentar</button></p>:!lista?<p>Cargando productos…</p>:!productos.length?<p>No hay productos con esos filtros.</p>:null}
       <div className="catalogo">{productos.map(([n,ops])=><Producto key={n} nombre={n} color={tonos[[...grupos.keys()].indexOf(n)%tonos.length]} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
-      <p>Precios en MXN. Imágenes ilustrativas. Disponibilidad por confirmar. Gracias por elegir Nuvora.</p>
+      <p>Precios en MXN. Imágenes ilustrativas. Disponibilidad por confirmar. Gracias por elegir NÚVORA.</p>
     </main>
     {piezas>0&&<button className="flotante accion" aria-live="polite" onClick={()=>dialogo.current.showModal()}>Ver pedido · {piezas}　 {mx(total)} →</button>}
     <dialog ref={dialogo} aria-label="Mi pedido" onCancel={e=>{if(enviando)e.preventDefault()}} onClose={()=>{if(confirmado) reusar(false);confirmar('')}}>
       <div className="fila"><h2>{confirmado?'Pedido recibido':'Mi pedido'}</h2><button disabled={enviando} onClick={()=>dialogo.current.close()}>Cerrar</button></div>
-      {confirmado?<div role="status"><h3>Referencia {confirmado}</h3><p>Gracias por elegir Nuvora. Recibimos tu solicitud y te contactaremos para acordar la entrega y el pago.</p>{rellenado && <p>Registramos tu solicitud de rellenado. Ten listos tus envases con tapa para confirmar el precio especial.</p>}</div>:
+      {confirmado?<div role="status"><h3>Referencia {confirmado}</h3><p>Gracias por elegir NÚVORA. Recibimos tu solicitud y te contactaremos para acordar la entrega y el pago.</p>{rellenado && <p>Registramos tu solicitud de rellenado. Ten listos tus envases con tapa para confirmar el precio especial.</p>}</div>:
       !piezas?<p>Tu pedido está vacío. Agrega un producto para empezar.</p>:
       <form onSubmit={comprar}>
         <fieldset disabled={enviando}>

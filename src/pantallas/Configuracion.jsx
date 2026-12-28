@@ -8,7 +8,8 @@ export const opciones = {
 }
 
 export function preferencias(usuario) {
-  const config = {negocio:'Nuvora',nombre:'Mauro',inicio:'hoy',minimo:5,capacidad:20,...usuario.user_metadata?.nuvora}
+  const config = {negocio:'NÚVORA',nombre:'Mauro',inicio:'hoy',minimo:5,capacidad:20,...usuario.user_metadata?.nuvora}
+  if (/^nuvora$/i.test(config.negocio)) config.negocio = 'NÚVORA'
   for (const [campo,lista] of Object.entries(opciones)) {
     const elegidos = lista.filter(x=>Array.isArray(config[campo]) && config[campo].includes(x))
     config[campo] = elegidos.length ? elegidos : lista

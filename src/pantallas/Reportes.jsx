@@ -55,7 +55,7 @@ function construir(tipo,[ventas,pedidos,clientes,gastos,productos],inicio,fin,ca
   if (tipo==='Gastos') return {
     columnas:['Folio','Fecha','Hora de captura','Categoría','Concepto','Monto','Notas'],dinero:[5],
     filas:gs.map(g=>['G-'+String(g.id).padStart(5,'0'),g.fecha,hora(g.created_at),g.categoria,g.concepto,Number(g.monto),g.notas||'']),
-    nota:'La hora corresponde al registro en Nuvora, en horario de México central.'}
+    nota:'La hora corresponde al registro en NÚVORA, en horario de México central.'}
   if (tipo==='Pedidos') return {
     columnas:['Folio','Cliente','Fecha de entrega','Hora','Productos','Estado','Total','Anticipo','Abonos','Saldo'],dinero:[6,7,8,9],
     filas:ps.map(p=>['P-'+String(p.id).padStart(5,'0'),p.cliente,p.entrega,'Sin registro',p.productos.map(x=>x.cantidad+' × '+x.nombre).join('\n'),p.estado,Number(p.total),Number(p.anticipo),Number(p.abonos),Math.round((p.total-p.anticipo-p.abonos)*100)/100]),
@@ -99,7 +99,7 @@ async function exportar(negocio,tipo,periodo,{columnas,filas,dinero=[],nota}) {
   const url = URL.createObjectURL(new Blob([await libro.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))
   const a = document.createElement('a')
   a.href=url
-  a.download='Nuvora-'+tipo+'-'+periodo.replaceAll('/','-')+'.xlsx'
+  a.download='NÚVORA-'+tipo+'-'+periodo.replaceAll('/','-')+'.xlsx'
   document.body.append(a)
   a.click()
   a.remove()

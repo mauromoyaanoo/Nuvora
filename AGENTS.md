@@ -1,6 +1,6 @@
-# Nuvora
+# NÚVORA
 
-Nuvora es una plataforma web personal para un negocio de productos de limpieza para hogares y tiendas. La usa una sola persona. El dueño no es programador. Explícale las cosas en español mexicano casual y conciso. En los PR, describe los cambios en lenguaje simple.
+NÚVORA es una plataforma web personal para un negocio de productos de limpieza para hogares y tiendas. La usa una sola persona. El dueño no es programador. Explícale las cosas en español mexicano casual y conciso. En los PR, describe los cambios en lenguaje simple.
 
 ## Alcance y seguridad
 
