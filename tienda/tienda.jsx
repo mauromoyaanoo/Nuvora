@@ -17,7 +17,209 @@ function Entregas(){
 }
 
 const normal = s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-const categorias = ['Todos','Hogar','Ropa','Cocina','Manos']
+const apartados = {
+  "Detergentes para ropa líquidos": [
+    "Despercuididor \"w\"",
+    "Detercloro",
+    "Detergente con Poder Vinagre",
+    "Detergente Ropa Fina Vel-fer Rosita",
+    "Detergente tipo Ariel Oxi",
+    "Detergente tipo Ariel con Downy Azul",
+    "Detergente tipo Asse Rojo",
+    "Detergente tipo Blanca Nieves",
+    "Detergente tipo Foca",
+    "Detergente tipo Max Blanco",
+    "Detergente Max Color",
+    "Detergente tipo Max Color Plus",
+    "Detergente tipo Max Mezclilla",
+    "Detergente tipo Max Negro",
+    "Detergente tipo Perssil",
+    "Detergente tipo Roma",
+    "Detergente tipo Zote-fer",
+    "Detergente tipo Vanish Gel",
+    "Deterpino Blanco",
+    "Deterpino Café"
+  ],
+  "Suavizante de tela para ropa": [
+    "Suavizante Azul Elegant",
+    "Suavizante Bebé",
+    "Suavizante de Micro Esferas",
+    "Suavizante Doble Aroma",
+    "Suavizante Downy Pasión",
+    "Suavizante Floral Primavera",
+    "Suavizante Libre Enjuague",
+    "Suavizante Lilas Glamour",
+    "Suavizante Momentos Mágicos",
+    "Suavizante Neutro",
+    "Suavizante Pera",
+    "Suavizante Sol Amarillo",
+    "Suavizante Tango Naranja"
+  ],
+  "Concentrados": [
+    "Concentrado · Hipoclorito 13% · 20 L",
+    "Concentrado · Multiusos Pino · 2 L",
+    "Concentrado · Multiusos Bambú · 1.5 L",
+    "Concentrado · Multiusos Canela · 1.5 L",
+    "Concentrado · Multiusos Cítrico · 1.5 L",
+    "Concentrado · Multiusos Citronela · 1.5 L",
+    "Concentrado · Multiusos Cucarachicida · 1.5 L",
+    "Concentrado · Multiusos Floral · 1.5 L",
+    "Concentrado · Multiusos Lavanda · 1.5 L",
+    "Concentrado · Multiusos Limón · 1.5 L",
+    "Concentrado · Multiusos Manzana · 1.5 L",
+    "Concentrado · Multiusos Manzana Canela · 1.5 L",
+    "Concentrado · Multiusos Mar Fresco · 1.5 L",
+    "Concentrado · Multiusos Menta · 1.5 L",
+    "Concentrado · Multiusos Naranja · 1.5 L",
+    "Concentrado · Multiusos Perfume (Chanel, Draka, Lacost, Polo) · 1.5 L",
+    "Concentrado · Eliminador de Olores · 4 L",
+    "Concentrado · Limpia vidrios · 4 L",
+    "Concentrado · Quita Manchas tipo Vanishfer · 4 L"
+  ],
+  "Básicos para el hogar": [
+    "Cloro 7%",
+    "Aceite para Mop",
+    "Aceite Rojo para Maderas",
+    "Ajax con Amonia",
+    "Ajax con Expell",
+    "Cloro para Mascotas",
+    "Cucarachicida Veneno",
+    "Desengrasante Azul Eco",
+    "Desengrasante Mecánicos Azul",
+    "Desengrasante Power Rojo",
+    "Desengrasante cocina",
+    "Destapabaños",
+    "Eliminador de Olores",
+    "Jabón Lava Trastes Pasta 1 kg",
+    "Jabón Lava Trastes Pasta 1/2 kg",
+    "Jabón lava trastes Salvo",
+    "Jabón Trastes con Bicarbonato",
+    "Jabón Trastes Poder Vinagre",
+    "Jabón Trastes Tricloro",
+    "Limpia vidrios",
+    "Multiusos Bambú",
+    "Multiusos Canela",
+    "Multiusos Cítrico",
+    "Multiusos Citronela",
+    "Multiusos Cucarachicida",
+    "Multiusos Pino",
+    "Multiusos Floral",
+    "Multiusos Lavanda",
+    "Multiusos Limón",
+    "Multiusos Manzana",
+    "Multiusos Manzana Canela",
+    "Multiusos Mar Fresco",
+    "Multiusos Menta",
+    "Multiusos Naranja",
+    "Multiusos Perfume (Chanel, Draka, Lacost, Polo)",
+    "Multiusos Pino Trapeado Diario Lav.",
+    "Pastilla de Cloro por kg",
+    "Plancha Fácil",
+    "Purificador Ambiental tipo Lysol",
+    "Quitacochambre",
+    "Repelente Moscas",
+    "Repelente para Moscos Gel",
+    "Repelente para Moscos Líquido",
+    "Sanitizante de Superficie/tapetes",
+    "Sarricida Donal-hulk",
+    "Sarricida Rojo",
+    "Sarrigel",
+    "Shampoo para Perro",
+    "Shampoo para Perro con Creolina"
+  ],
+  "Cuidado automotriz": [
+    "Abrillantador de Tolvas",
+    "Almorol Líquido",
+    "Almorol Negro",
+    "Almorol Pasta",
+    "Alto Brillo",
+    "Alumbra",
+    "Cera Líquida Express",
+    "Crema para Mecánicos",
+    "Desengrasante Mecánicos Azul",
+    "Gel Azul para Llantas",
+    "Glicerina",
+    "Quitagotas",
+    "Shampoo Autos Alta Espuma",
+    "Shampoo Autos con Cera",
+    "Shampoo para Tapicerías"
+  ],
+  "Aromatizantes ambientales": [
+    "Aromatizante Armani",
+    "Aromatizante Auto Nuevo",
+    "Aromatizante C/k One",
+    "Aromatizante Canela",
+    "Aromatizante Chaanel",
+    "Aromatizante Chicle",
+    "Aromatizante Coco",
+    "Aromatizante Drakka",
+    "Aromatizante Eternity",
+    "Aromatizante Euphoria",
+    "Aromatizante Fresa",
+    "Aromatizante Lacost",
+    "Aromatizante Limón Cristal",
+    "Aromatizante Manzana Canela",
+    "Aromatizante Pétalos de Rosa",
+    "Aromatizante Té Bambú",
+    "Aromatizante Floral",
+    "Aromatizante Vainilla"
+  ],
+  "Shampoos y gel para manos antibacteriales": [
+    "Gel Antibacterial al 70% de Alcohol",
+    "Shampoo Coco",
+    "Shampoo Durazno",
+    "Shampoo para manos frutos rojos",
+    "Shampoo Manzana",
+    "Shampoo de Kiwi",
+    "Shampoo Menta",
+    "Shampoo Neutro",
+    "Shampoo tipo Dove"
+  ],
+  "Productos capilares": [
+    "Acondicionador de Keratina",
+    "Acondicionador Neutro",
+    "Keratina Líquida con Colágeno",
+    "Shampoo Anti Caspa",
+    "Shampoo Caballo Vit. (Rojo y Amarillo)",
+    "Shampoo Dove Capilar",
+    "Shampoo Extracto de Bergamota",
+    "Shampoo Herbal Capilar",
+    "Shampoo Neutro Capilar",
+    "Shampoo Palmolive Capilar",
+    "Shampoo Pantene 2 en 1 Capilar",
+    "Shampoo Piojo",
+    "Shampoo Rostro",
+    "Crema para Peinar",
+    "Shampoo Sábila Capilar",
+    "Shampoo Romero Capilar"
+  ],
+  "Cremas y geles corporales": [
+    "Crema con Colágeno",
+    "Crema con Vitamina E",
+    "Crema de Almendras",
+    "Crema de Sábila",
+    "Crema Neutro",
+    "Crema tipo Dove",
+    "Crema tipo Hins",
+    "Crema tipo Nivea",
+    "Crema tipo Ponds",
+    "Crema Vitaminada",
+    "Gel para Peinar"
+  ],
+  "Envases y contenedores": [
+    "Cubeta 4 L",
+    "Cubeta 5 L",
+    "Cubeta 10 L",
+    "Cubeta 20 L",
+    "Envase de 1 L",
+    "Envase de 2 L",
+    "Envase de 5 L",
+    "Envase 10 L",
+    "Porrón 20 L",
+    "Porrón 50 L"
+  ]
+}
+const categorias = ['Todos','Más vendidos',...Object.keys(apartados)]
 const tipo = s => /suavizante|detergente/i.test(s)?'Ropa':/trastes|cocina/i.test(s)?'Cocina':/manos/i.test(s)?'Manos':'Hogar'
 const tonos = ['#79c8d7','#f2ac56','#568ad2','#61b89c','#6fb6f0','#ac92db','#76b88a','#ec889b','#db86bc']
 
@@ -64,7 +266,15 @@ function Tienda(){
     if(!grupos.has(p.nombre)) grupos.set(p.nombre,[])
     grupos.get(p.nombre).push(p)
   }
-  const productos=[...grupos].filter(([n])=>(grupo==='Todos'||tipo(n)===grupo)&&normal(n).includes(normal(q.trim())))
+  const consulta=normal(q.trim())
+  const coincide=n=>normal(n).includes(consulta)
+  const disponibles=new Set([...grupos.keys()].map(normal))
+  const productos=[...grupos].filter(([n])=>coincide(n) && (
+    grupo==='Todos'||grupo==='Más vendidos'||apartados[grupo]?.some(p=>normal(p)===normal(n))))
+  const pendientes=Object.entries(apartados)
+    .filter(([titulo])=>grupo==='Todos'||grupo===titulo)
+    .map(([titulo,nombres])=>[titulo,nombres.filter(n=>!disponibles.has(normal(n))&&(coincide(n)||coincide(titulo)))])
+    .filter(([,nombres])=>nombres.length)
   const seleccion=(lista||[]).filter(p=>carrito[p.id])
   const importe=p=>Math.round(p.precio*100)*carrito[p.id]
   const total=seleccion.reduce((a,p)=>a+importe(p),0)
@@ -105,11 +315,26 @@ function Tienda(){
         <p>Conserva tus botes de 1 o 5 litros y tu porrón de 20 litros en buen estado y con tapa. Al hacer tu pedido, marca que los entregarás para rellenado y recibirás un mejor precio.</p>
       </section>
       <div className="fila filtros">
-        <div>{categorias.map(c=><button key={c} aria-pressed={c===grupo} onClick={()=>filtrar(c)}>{c}</button>)}</div>
+        <select aria-label="Apartado" value={grupo} onChange={e=>filtrar(e.target.value)}>
+          {categorias.map(c=><option key={c} value={c}>{c==='Todos'?'Todos los apartados':c}</option>)}
+        </select>
         <input type="search" placeholder="Buscar producto" aria-label="Buscar producto" value={q} onChange={e=>buscar(e.target.value)}/>
       </div>
-      {fallo?<p role="alert">No pudimos cargar el catálogo. <button onClick={()=>location.reload()}>Reintentar</button></p>:!lista?<p>Cargando productos…</p>:!productos.length?<p>No hay productos con esos filtros.</p>:null}
+      {fallo?<p role="alert">No pudimos cargar el catálogo. <button onClick={()=>location.reload()}>Reintentar</button></p>:!lista?<p>Cargando productos…</p>:!productos.length&&!pendientes.length?<p>No hay productos con esos filtros.</p>:null}
+      {productos.length>0 && <h2>Más vendidos</h2>}
       <div className="catalogo">{productos.map(([n,ops])=><Producto key={n} nombre={n} color={tonos[[...grupos.keys()].indexOf(n)%tonos.length]} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
+      {lista && pendientes.length>0 && <section className="ampliado">
+        <h2>Catálogo por apartado</h2>
+        {pendientes.map(([titulo,nombres])=><details key={titulo+grupo+consulta} open={grupo!=='Todos'||!!consulta}>
+          <summary>{titulo} <small>({nombres.length})</small></summary>
+          <ul>{nombres.map(n=><li key={n}>
+            <div><strong>{n}</strong>
+              {titulo!=='Concentrados' && titulo!=='Envases y contenedores' && !/kg$/i.test(n) && <small>1 L · 5 L · 20 L</small>}
+            </div>
+            <span>No disponible</span>
+          </li>)}</ul>
+        </details>)}
+      </section>}
       <p>Precios en MXN. Imágenes ilustrativas. Disponibilidad por confirmar. Gracias por elegir NÚVORA.</p>
     </main>
     {piezas>0&&<button className="flotante accion" aria-live="polite" onClick={()=>dialogo.current.showModal()}>Ver pedido · {piezas}　 {mx(total)} →</button>}

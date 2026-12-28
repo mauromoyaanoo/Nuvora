@@ -99,3 +99,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   label{grid-template-columns:minmax(0,1fr)}
   .comprar{min-height:50px}
 }
+
+.filtros select,.filtros input{flex:1 1 290px;min-width:0}
+.ampliado{margin-top:36px}
+.ampliado details{background:var(--superficie,#fff);border:1px solid #8096a74d;border-radius:16px;margin:12px 0}
+.ampliado summary{cursor:pointer;font-weight:500;padding:16px}
+.ampliado ul{list-style:none;margin:0;padding:0 16px}
+.ampliado li{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;border-top:1px solid #8096a74d;padding:14px 0}
+.ampliado strong{font-weight:500}
+.ampliado li small{display:block;margin-top:4px}
+.ampliado li span{font-size:14px;padding:4px 12px;background:#8096a720;border-radius:30px}
