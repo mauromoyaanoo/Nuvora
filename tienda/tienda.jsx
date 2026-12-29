@@ -219,7 +219,18 @@ const apartados = {
     "Porrón 50 L"
   ]
 }
-const categorias = ['Todos','Más vendidos',...Object.keys(apartados)]
+const secciones = {
+  'Más vendidos':['Más vendidos','Los favoritos disponibles ahora','M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z'],
+  'Básicos para el hogar':['Hogar','Pisos, cocina y baños','M2 11l10-9 10 9M5 9v12h5v-7h4v7h5V9'],
+  'Detergentes para ropa líquidos':['Detergentes','Ropa blanca y de color','M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z'],
+  'Suavizante de tela para ropa':['Suavizantes','Cuidado de telas','M4 20 17 7M7 17C1 10 11 2 21 3c1 10-6 18-14 14ZM12 12h6'],
+  'Aromatizantes ambientales':['Aromatizantes','Fragancias para espacios','M2 8h12a3 3 0 1 0-3-3M3 12h16a2 2 0 1 0-2-2M5 16h8a3 3 0 1 1-3 3'],
+  'Cuidado automotriz':['Auto','Lavado y acabados','M3 11l3-7h12l3 7v8h-3v-2H6v2H3ZM3 11h18M6 14h2m8 0h2'],
+  'Shampoos y gel para manos antibacteriales':['Manos','Jabón y gel','M9 8h6l3 4v9H6v-9ZM12 8V3M8 3h9l2 2M10 15h4'],
+  'Productos capilares':['Cabello','Shampoo y acondicionador','M8 3h8v5l2 4v9H6v-9l2-4ZM8 8h8M6 13h12'],
+  'Cremas y geles corporales':['Cuidado corporal','Cremas y geles','M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12ZM9 14q0 3 3 3']
+}
+const leerGrupo=()=>Object.keys(secciones).find(k=>'#'+encodeURIComponent(secciones[k][0])===location.hash)||'Todos'
 const destacados = new Set(["Detergente Max Color","Suavizante Downy Pasión","Cloro 7%","Desengrasante cocina","Jabón lava trastes Salvo","Limpia vidrios","Multiusos Pino","Multiusos Lavanda","Shampoo para manos frutos rojos"])
 const tipo = n => Object.keys(apartados).find(k=>apartados[k].includes(n)) || 'Otros'
 const tonos = ['#79c8d7','#f2ac56','#568ad2','#61b89c','#6fb6f0','#ac92db','#76b88a','#ec889b','#db86bc']
@@ -252,7 +263,18 @@ function Producto({nombre,opciones,color,agregar}) {
 
 function Tienda(){
   const [lista,catalogo]=useState(null)
-  const [grupo,filtrar]=useState('Todos')
+  const [grupo,filtrar]=useState(leerGrupo)
+  function abrir(clave){
+    history.pushState(null,'',clave==='Todos'?location.pathname+location.search:'#'+encodeURIComponent(secciones[clave][0]))
+    filtrar(clave)
+    buscar('')
+    window.scrollTo(0,0)
+  }
+  useEffect(()=>{
+    function volver(){filtrar(leerGrupo());buscar('')}
+    window.addEventListener('popstate',volver)
+    return ()=>window.removeEventListener('popstate',volver)
+  },[])
   const [q,buscar]=useState('')
   const [carrito,poner]=useState({})
   const [error,avisar]=useState('')
@@ -269,13 +291,9 @@ function Tienda(){
   }
   const consulta=normal(q.trim())
   const coincide=n=>normal(n).includes(consulta)
-  const disponibles=new Set([...grupos.keys()].map(normal))
-  const productos=[...grupos].filter(([n])=>(coincide(n)||Object.entries(apartados).some(([k,v])=>coincide(k)&&v.includes(n))) && (
-    grupo==='Todos'||(grupo==='Más vendidos'&&destacados.has(n))||apartados[grupo]?.some(p=>normal(p)===normal(n))))
-  const pendientes=Object.entries(apartados)
-    .filter(([titulo])=>grupo==='Todos'||grupo===titulo)
-    .map(([titulo,nombres])=>[titulo,nombres.filter(n=>!disponibles.has(normal(n))&&(coincide(n)||coincide(titulo)))])
-    .filter(([,nombres])=>nombres.length)
+  const pertenece=(n,k)=>k==='Más vendidos'?destacados.has(n):apartados[k]?.includes(n)
+  const productos=[...grupos].filter(([n])=>(grupo==='Todos'||pertenece(n,grupo)) &&
+    (coincide(n)||Object.keys(secciones).some(k=>pertenece(n,k)&&(coincide(k)||coincide(secciones[k][0])))))
   const seleccion=(lista||[]).filter(p=>carrito[p.id])
   const importe=p=>Math.round(p.precio*100)*carrito[p.id]
   const total=seleccion.reduce((a,p)=>a+importe(p),0)
@@ -309,38 +327,34 @@ function Tienda(){
     <header><div className="fila ancho"><img width="150" height="50" src="../NUVORA_horizontal_azul.png?v=acentuada" alt="NÚVORA"/>
       <button className="accion" onClick={()=>dialogo.current.showModal()}>Mi pedido · {piezas}</button></div></header>
     <main className="ancho">
-      <section className="portada"><small>Catálogo NÚVORA</small><h1>Menos plástico, más limpieza.</h1>
+      {grupo!=='Todos' && <button className="volver" onClick={()=>abrir('Todos')}>← Todas las categorías</button>}
+      <h1 className="tituloTienda">{grupo==='Todos'?'¿Qué buscas hoy?':secciones[grupo][0]}</h1>
+      <div className="fila filtros">
+        <input type="search" placeholder={grupo==='Todos'?'Buscar en toda la tienda':'Buscar en esta categoría'} aria-label="Buscar producto" value={q} onChange={e=>buscar(e.target.value)}/>
+      </div>
+      {fallo?<p role="alert">No pudimos cargar el catálogo. <button onClick={()=>location.reload()}>Reintentar</button></p>:!lista?<p>Cargando productos…</p>:grupo==='Todos'&&!consulta?
+        <nav className="categorias" aria-label="Categorías">
+          {Object.entries(secciones).map(([clave,[titulo,descripcion,trazo]])=>{
+            const cantidad=[...grupos.keys()].filter(n=>pertenece(n,clave)).length
+            if(!cantidad)return null
+            return <button key={clave} onClick={()=>abrir(clave)}>
+              <svg width="32" height="32" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" fill="none" aria-hidden="true"><path d={trazo}/></svg>
+              <span><b>{titulo}</b><small>{descripcion}</small></span>
+              <span className="cuenta">{cantidad} →</span>
+            </button>
+          })}
+        </nav>
+        :productos.length?
+          <div className="catalogo">{productos.map(([n,ops])=><Producto key={n} nombre={n} color={tonos[[...grupos.keys()].indexOf(n)%tonos.length]} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
+        :<p>No encontramos productos con ese nombre.</p>}
+      {grupo==='Todos'&&!consulta&&<>
+      <section className="portada"><small>Catálogo NÚVORA</small><h2>Menos plástico, más limpieza.</h2>
       <Entregas/></section>
       <section className="reusar">
         <h2>Reutiliza tus envases y paga menos</h2>
         <p>Conserva tus botes de 1 o 5 litros y tu porrón de 20 litros en buen estado y con tapa. Al hacer tu pedido, marca que los entregarás para rellenado y recibirás un mejor precio.</p>
       </section>
-      <div className="fila filtros">
-        <select aria-label="Apartado" value={grupo} onChange={e=>filtrar(e.target.value)}>
-          {categorias.map(c=><option key={c} value={c}>{c==='Todos'?'Todos los apartados':c}</option>)}
-        </select>
-        <input type="search" placeholder="Buscar producto" aria-label="Buscar producto" value={q} onChange={e=>buscar(e.target.value)}/>
-      </div>
-      {fallo?<p role="alert">No pudimos cargar el catálogo. <button onClick={()=>location.reload()}>Reintentar</button></p>:!lista?<p>Cargando productos…</p>:!productos.length&&!pendientes.length?<p>No hay productos con esos filtros.</p>:null}
-      {(grupo==='Todos'?['Más vendidos',...Object.keys(apartados),'Otros']:[grupo]).map(titulo=>{
-        const filas=productos.filter(([n])=>grupo!=='Todos'||(destacados.has(n)?titulo==='Más vendidos':tipo(n)===titulo))
-        return filas.length>0 && <section key={titulo}>
-          <h2>{titulo}</h2>
-          <div className="catalogo">{filas.map(([n,ops])=><Producto key={n} nombre={n} color={tonos[[...grupos.keys()].indexOf(n)%tonos.length]} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
-        </section>
-      })}
-      {lista && pendientes.length>0 && <section className="ampliado">
-        <h2>Catálogo por apartado</h2>
-        {pendientes.map(([titulo,nombres])=><details key={titulo+grupo+consulta} open={grupo!=='Todos'||!!consulta}>
-          <summary>{titulo} <small>({nombres.length})</small></summary>
-          <ul>{nombres.map(n=><li key={n}>
-            <div><strong>{n}</strong>
-              {titulo!=='Concentrados' && titulo!=='Envases y contenedores' && !/kg$/i.test(n) && <small>1 L · 5 L · 20 L</small>}
-            </div>
-            <span>No disponible</span>
-          </li>)}</ul>
-        </details>)}
-      </section>}
+      </>}
       <p>Precios en MXN. Imágenes ilustrativas. Disponibilidad por confirmar. Gracias por elegir NÚVORA.</p>
     </main>
     {piezas>0&&<button className="flotante accion" aria-live="polite" onClick={()=>dialogo.current.showModal()}>Ver pedido · {piezas}　 {mx(total)} →</button>}

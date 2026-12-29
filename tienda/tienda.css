@@ -109,3 +109,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ampliado strong{font-weight:500}
 .ampliado li small{display:block;margin-top:4px}
 .ampliado li span{font-size:14px;padding:4px 12px;background:#8096a720;border-radius:30px}
+
+.tituloTienda{font:500 clamp(30px,5vw,44px)/1.12 "Source Serif 4",serif;margin:8px 0}
+.volver{padding:0;border:0;background:transparent}
+.categorias{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:16px;margin-bottom:32px}
+.categorias button{display:flex;align-items:center;text-align:left;gap:16px;border-radius:20px;padding:22px 16px;transition:box-shadow .2s}
+.categorias button:first-child{background:#153951;color:white;border-color:transparent}
+.categorias svg{flex:none;background:#80b8cb26;padding:9px;width:48px;height:48px;border-radius:16px}
+.categorias b{display:block;font-size:20px;font-weight:500}
+.categorias small{color:inherit;text-transform:none;letter-spacing:normal;font-weight:400;display:block;font-size:15px;opacity:.8;line-height:1.3}
+.cuenta{margin-left:auto;white-space:nowrap;font-size:16px}
+.categorias button:hover,.categorias button:focus-visible{box-shadow:0 0 0 2px #7ea7b8}
+@media(max-width:600px){.categorias{gap:10px}.categorias button{padding:16px 12px;gap:12px}}
+@media(prefers-color-scheme:dark){.categorias button:first-child{background:#b3d7e2;color:#102739}}
