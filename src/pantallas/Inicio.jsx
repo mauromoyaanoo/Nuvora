@@ -55,18 +55,16 @@ function Grafica({ ventas, desde, hasta }) {
   </section>
 }
 
-function Resumen({ datos, desde, hasta, hoy, mes }) {
+function Resumen({ datos, desde, hasta, modo }) {
   const [ventas, gastos, productos, pedidos] = datos
   const periodo = ventas.filter(v => v.fecha>=desde && v.fecha<=hasta)
-  const hoyVentas = ventas.filter(v => v.fecha===hoy)
-  const delMes = ventas.filter(v => v.fecha>=mes && v.fecha<=hoy)
+  const titulo = { 'Este mes': 'Ventas del mes', 'Esta semana': 'Ventas de esta semana', Hoy: 'Ventas de hoy', Personalizado: 'Ventas del periodo' }[modo]
   const costos = new Map(productos.map(p => [p.id,p.costo]))
   const faltan = periodo.some(v => costos.get(v.producto_id)==null)
   const costo = periodo.reduce((a,v)=>a+centavos(costos.get(v.producto_id) ?? 0)*v.cantidad,0)
   const gasto = gastos.reduce((a,g)=>a+centavos(g.monto),0)
   const cifras = [
-    ['Ventas del día',pesos(suma(hoyVentas)),hoyVentas.length+' registros hoy'],
-    ['Ventas del mes',pesos(suma(delMes)),delMes.length+' registros este mes'],
+    [titulo, pesos(suma(periodo)), periodo.length === 1 ? '1 registro' : periodo.length + ' registros'],
     ['Utilidad estimada',faltan ? 'Sin calcular' : pesos(suma(periodo)-costo-gasto),faltan ? 'Faltan costos de producto' : 'Del periodo seleccionado'],
     ['Gastos del periodo',pesos(gasto),gastos.length+' registros'],
     ['Productos disponibles',productos.filter(p=>p.stock>0).length,'Productos con litros disponibles'],
@@ -147,7 +145,7 @@ export default function Inicio() {
     {!valido ? <p className="error">Elige un intervalo válido.</p> : error ?
       <p role="alert" className="error">{error} <button onClick={()=>actualizar(new Date())}>Reintentar</button></p> :
       datos?.desde===desde && datos.hasta===hasta && datos.hoy===hoy ?
-      <Resumen datos={datos.filas} desde={desde} hasta={hasta} hoy={hoy} mes={mes}/> :
+      <Resumen datos={datos.filas} desde={desde} hasta={hasta} modo={modo}/> :
       <p className="nota">Cargando resumen…</p>}
   </div>
 }
