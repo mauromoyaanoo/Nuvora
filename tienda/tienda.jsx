@@ -42,7 +42,7 @@ const apartados = {
     "Deterpino Café"
   ],
   "Suavizante de tela para ropa": [
-    "Suavizante Azul Elegant",
+    "Suavizante Downy Elegance",
     "Suavizante Bebé",
     "Suavizante de Micro Esferas",
     "Suavizante Doble Aroma",
@@ -247,9 +247,39 @@ const secciones = {
   'Cremas y geles corporales':['Cuidado corporal','Cremas y geles','M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12ZM9 14q0 3 3 3']
 }
 const leerGrupo=()=>location.hash==='#Hogar'?'Limpieza general':Object.keys(secciones).find(k=>'#'+encodeURIComponent(secciones[k][0])===location.hash)||'Todos'
-const destacados = new Set(["Detergente Max Color","Suavizante Downy Pasión","Cloro 7%","Desengrasante cocina","Jabón lava trastes Salvo","Limpia vidrios","Multiusos Pino","Multiusos Lavanda","Shampoo para manos frutos rojos"])
+const destacados = new Set(["Detergente Max Color","Suavizante Downy Elegance","Cloro 7%","Desengrasante cocina","Jabón lava trastes Salvo","Limpia vidrios","Multiusos Pino","Multiusos Lavanda","Shampoo para manos frutos rojos"])
 const tipo = n => secciones[Object.keys(apartados).find(k=>apartados[k].includes(n))]?.[0] || 'Otros'
-const tonos = ['#79c8d7','#f2ac56','#568ad2','#61b89c','#6fb6f0','#ac92db','#76b88a','#ec889b','#db86bc']
+const colores = [
+[/Downy Elegance/i,'#548ceb'],[/lavanda|lilas|morad/i,'#9552d9'],
+[/rojo|fresa|frutos/i,'#ea354e'],
+[/azul|limpia vidrios|mar fresco/i,'#18b4fc'],
+[/blanc|coco|neutro|leche|crema|acondicionador/i,'#fffdf5'],
+[/pino|salvo|bambú|sábila|menta|kiwi|romero/i,'#19bb62'],
+[/limón|c.trico|citronela|amarillo/i,'#f3e42c'],
+[/naranja|durazno|desengrasante/i,'#ff9123'],
+[/rosa|pasión|floral|chicle|suavizante/i,'#f481ac'],
+[/canela|café|madera/i,'#b97534'],
+[/manzana|pera/i,'#92d541'],
+[/negro|negra/i,'#393951'],
+[/detergente|max color|detercloro/i,'#1477dc'],
+[/cloro|antibacterial|sanitizante/i,'#fffede'],
+[/shampoo|aceite|vainilla/i,'#ffcc69']]
+const gatillo = new Set(['Limpia vidrios','Eliminador de Olores','Plancha Fácil'])
+function Envase({nombre,medida}){
+  const litros=parseInt(medida)
+  const bomba=/^(Shampoo(?! Piojo| para Perro con)|Crema|Gel |Acondicionador|Jabón Trastes (con|Poder))/i.test(nombre)
+  const modelo=litros===20?5:litros===5?4:gatillo.has(nombre)?1:bomba?2:0
+  const tinta=colores.find(([patron])=>patron.test(nombre))?.[1]||'#74ced2'
+  const pendiente=/cloro|creolina|cucarachicida|repelente|sarr|destapabaños|quitagotas|quitacochambre|pasta|ajax|desengrasante|keratina líquida|piojo|purificador|sanitizante|aceite|almorol|deterpino|despercuididor|abrillantador|alto brillo|alumbra|cera líquida|tapicerías|aromatizante/i.test(nombre)
+  return <div className="muestra" aria-hidden="true">
+    <div className={pendiente?'soloEtiqueta':'foto f'+modelo} style={{'--ink':tinta,backgroundPosition:(modelo%3*50)+'% '+(modelo>3?100:0)+'%'}}>
+      <div className="rotulo" style={{fontSize:nombre.length>25?'2.55cqw':'3.2cqw'}}>
+        <img src="../NUVORA_horizontal_azul.png?v=acentuada" alt=""/>
+        {nombre}<b>{medida}</b>
+      </div>
+    </div>
+  </div>
+}
 
 async function pedir(funcion,datos={}) {
   const r=await fetch(import.meta.env.VITE_SUPABASE_URL+'/rest/v1/rpc/'+funcion,{
@@ -261,13 +291,11 @@ async function pedir(funcion,datos={}) {
   return respuesta
 }
 
-function Producto({nombre,opciones,color,agregar}) {
+function Producto({nombre,opciones,agregar}) {
   const [pos,cambiar]=useState(0)
   const p=opciones[pos]
-  return <article style={{'--tinta':color}}>
-    <div className="arte" aria-hidden="true">
-      <div className="envase"><b>♢</b>NÚVORA<small>{p.presentacion}</small></div>
-    </div>
+  return <article>
+    <Envase nombre={nombre} medida={p.presentacion}/>
     <div className="texto">
       <small>{tipo(nombre)}{!destacados.has(nombre)&&' · Sobre pedido'}</small>
       <h2>{nombre}</h2>
@@ -361,7 +389,7 @@ function Tienda(){
           })}
         </nav>
         :productos.length?
-          <div className="catalogo">{productos.map(([n,ops])=><Producto key={n} nombre={n} color={tonos[[...grupos.keys()].indexOf(n)%tonos.length]} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
+          <div className="catalogo">{productos.map(([n,ops])=><Producto key={n} nombre={n} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
         :<p>No encontramos productos con ese nombre.</p>}
       {grupo==='Todos'&&!consulta&&<>
       <section className="portada"><small>Catálogo NÚVORA</small><h2>Menos plástico, más limpieza.</h2>
