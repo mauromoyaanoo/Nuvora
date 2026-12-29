@@ -220,7 +220,8 @@ const apartados = {
   ]
 }
 const categorias = ['Todos','Más vendidos',...Object.keys(apartados)]
-const tipo = s => /suavizante|detergente/i.test(s)?'Ropa':/trastes|cocina/i.test(s)?'Cocina':/manos/i.test(s)?'Manos':'Hogar'
+const destacados = new Set(["Detergente Max Color","Suavizante Downy Pasión","Cloro 7%","Desengrasante cocina","Jabón lava trastes Salvo","Limpia vidrios","Multiusos Pino","Multiusos Lavanda","Shampoo para manos frutos rojos"])
+const tipo = n => Object.keys(apartados).find(k=>apartados[k].includes(n)) || 'Otros'
 const tonos = ['#79c8d7','#f2ac56','#568ad2','#61b89c','#6fb6f0','#ac92db','#76b88a','#ec889b','#db86bc']
 
 async function pedir(funcion,datos={}) {
@@ -241,7 +242,7 @@ function Producto({nombre,opciones,color,agregar}) {
       <div className="envase"><b>♢</b>NÚVORA<small>{p.presentacion}</small></div>
     </div>
     <div className="texto">
-      <small>{tipo(nombre)}</small>
+      <small>{tipo(nombre)}{!destacados.has(nombre)&&' · Sobre pedido'}</small>
       <h2>{nombre}</h2>
       <div className="tamanos">{opciones.map((x,i)=><button key={x.id} aria-label={nombre+' '+x.presentacion} aria-pressed={i===pos} onClick={()=>cambiar(i)}>{x.presentacion}</button>)}</div>
       <div className="fila"><strong>{mx(Math.round(p.precio*100))}</strong><button className="accion" onClick={()=>agregar(p.id,1)}>＋ Agregar</button></div>
@@ -269,8 +270,8 @@ function Tienda(){
   const consulta=normal(q.trim())
   const coincide=n=>normal(n).includes(consulta)
   const disponibles=new Set([...grupos.keys()].map(normal))
-  const productos=[...grupos].filter(([n])=>coincide(n) && (
-    grupo==='Todos'||grupo==='Más vendidos'||apartados[grupo]?.some(p=>normal(p)===normal(n))))
+  const productos=[...grupos].filter(([n])=>(coincide(n)||Object.entries(apartados).some(([k,v])=>coincide(k)&&v.includes(n))) && (
+    grupo==='Todos'||(grupo==='Más vendidos'&&destacados.has(n))||apartados[grupo]?.some(p=>normal(p)===normal(n))))
   const pendientes=Object.entries(apartados)
     .filter(([titulo])=>grupo==='Todos'||grupo===titulo)
     .map(([titulo,nombres])=>[titulo,nombres.filter(n=>!disponibles.has(normal(n))&&(coincide(n)||coincide(titulo)))])
@@ -321,8 +322,13 @@ function Tienda(){
         <input type="search" placeholder="Buscar producto" aria-label="Buscar producto" value={q} onChange={e=>buscar(e.target.value)}/>
       </div>
       {fallo?<p role="alert">No pudimos cargar el catálogo. <button onClick={()=>location.reload()}>Reintentar</button></p>:!lista?<p>Cargando productos…</p>:!productos.length&&!pendientes.length?<p>No hay productos con esos filtros.</p>:null}
-      {productos.length>0 && <h2>Más vendidos</h2>}
-      <div className="catalogo">{productos.map(([n,ops])=><Producto key={n} nombre={n} color={tonos[[...grupos.keys()].indexOf(n)%tonos.length]} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
+      {(grupo==='Todos'?['Más vendidos',...Object.keys(apartados),'Otros']:[grupo]).map(titulo=>{
+        const filas=productos.filter(([n])=>grupo!=='Todos'||(destacados.has(n)?titulo==='Más vendidos':tipo(n)===titulo))
+        return filas.length>0 && <section key={titulo}>
+          <h2>{titulo}</h2>
+          <div className="catalogo">{filas.map(([n,ops])=><Producto key={n} nombre={n} color={tonos[[...grupos.keys()].indexOf(n)%tonos.length]} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
+        </section>
+      })}
       {lista && pendientes.length>0 && <section className="ampliado">
         <h2>Catálogo por apartado</h2>
         {pendientes.map(([titulo,nombres])=><details key={titulo+grupo+consulta} open={grupo!=='Todos'||!!consulta}>
