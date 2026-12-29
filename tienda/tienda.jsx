@@ -19,6 +19,7 @@ function Entregas(){
 const normal = s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const apartados = {
   "Detergentes para ropa líquidos": [
+    "Plancha Fácil",
     "Despercuididor \"w\"",
     "Detercloro",
     "Detergente con Poder Vinagre",
@@ -76,26 +77,12 @@ const apartados = {
     "Concentrado · Limpia vidrios · 4 L",
     "Concentrado · Quita Manchas tipo Vanishfer · 4 L"
   ],
-  "Básicos para el hogar": [
-    "Cloro 7%",
+  "Limpieza general": [
     "Aceite para Mop",
     "Aceite Rojo para Maderas",
     "Ajax con Amonia",
     "Ajax con Expell",
-    "Cloro para Mascotas",
-    "Cucarachicida Veneno",
-    "Desengrasante Azul Eco",
-    "Desengrasante Mecánicos Azul",
-    "Desengrasante Power Rojo",
-    "Desengrasante cocina",
-    "Destapabaños",
     "Eliminador de Olores",
-    "Jabón Lava Trastes Pasta 1 kg",
-    "Jabón Lava Trastes Pasta 1/2 kg",
-    "Jabón lava trastes Salvo",
-    "Jabón Trastes con Bicarbonato",
-    "Jabón Trastes Poder Vinagre",
-    "Jabón Trastes Tricloro",
     "Limpia vidrios",
     "Multiusos Bambú",
     "Multiusos Canela",
@@ -113,17 +100,41 @@ const apartados = {
     "Multiusos Naranja",
     "Multiusos Perfume (Chanel, Draka, Lacost, Polo)",
     "Multiusos Pino Trapeado Diario Lav.",
-    "Pastilla de Cloro por kg",
-    "Plancha Fácil",
-    "Purificador Ambiental tipo Lysol",
-    "Quitacochambre",
-    "Repelente Moscas",
-    "Repelente para Moscos Gel",
-    "Repelente para Moscos Líquido",
-    "Sanitizante de Superficie/tapetes",
+    "Plancha Fácil"
+  ],
+  "Cocina": [
+    "Desengrasante Azul Eco",
+    "Desengrasante Power Rojo",
+    "Desengrasante cocina",
+    "Jabón Lava Trastes Pasta 1 kg",
+    "Jabón Lava Trastes Pasta 1/2 kg",
+    "Jabón lava trastes Salvo",
+    "Jabón Trastes con Bicarbonato",
+    "Jabón Trastes Poder Vinagre",
+    "Jabón Trastes Tricloro",
+    "Quitacochambre"
+  ],
+  "Baños": [
+    "Destapabaños",
     "Sarricida Donal-hulk",
     "Sarricida Rojo",
-    "Sarrigel",
+    "Sarrigel"
+  ],
+  "Cloro y sanitizantes": [
+    "Cloro 7%",
+    "Cloro para Mascotas",
+    "Pastilla de Cloro por kg",
+    "Purificador Ambiental tipo Lysol",
+    "Sanitizante de Superficie/tapetes"
+  ],
+  "Control de plagas": [
+    "Cucarachicida Veneno",
+    "Repelente Moscas",
+    "Repelente para Moscos Gel",
+    "Repelente para Moscos Líquido"
+  ],
+  "Mascotas": [
+    "Cloro para Mascotas",
     "Shampoo para Perro",
     "Shampoo para Perro con Creolina"
   ],
@@ -221,8 +232,13 @@ const apartados = {
 }
 const secciones = {
   'Más vendidos':['Más vendidos','Los favoritos disponibles ahora','M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z'],
-  'Básicos para el hogar':['Hogar','Pisos, cocina y baños','M2 11l10-9 10 9M5 9v12h5v-7h4v7h5V9'],
-  'Detergentes para ropa líquidos':['Detergentes','Ropa blanca y de color','M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z'],
+  'Limpieza general':['Limpieza general','Pisos, vidrios y multiusos','M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM20 2v5m-2.5-2.5h5M4 16v6m-3-3h6'],
+  'Cocina':['Cocina','Lavatrastes y desengrasantes','M2 3v6q0 3 3 3t3-3V3M5 3v18M20 3q-6 3-6 11h6V3v18'],
+  'Baños':['Baños','Antisarro y destapabaños','M4 13V6a3 3 0 0 1 6 0M7 8h6l-3-2ZM2 13h20l-2 6H4ZM6 19v2m12-2v2'],
+  'Cloro y sanitizantes':['Cloro y sanitizantes','Cloro y cuidado de superficies','M12 2l8 4v6q0 6-8 10-8-4-8-10V6ZM8 12l3 3 5-6'],
+  'Control de plagas':['Control de plagas','Repelentes e insecticidas','M3 3l18 18M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0'],
+  'Mascotas':['Mascotas','Shampoo y limpieza','M6 18q6-14 12 0t-6 2q-8 3-6-2ZM5 9v2m5-7v3m5-3v3m5 2v2'],
+  'Detergentes para ropa líquidos':['Detergentes','Lavado y planchado','M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z'],
   'Suavizante de tela para ropa':['Suavizantes','Cuidado de telas','M4 20 17 7M7 17C1 10 11 2 21 3c1 10-6 18-14 14ZM12 12h6'],
   'Aromatizantes ambientales':['Aromatizantes','Fragancias para espacios','M2 8h12a3 3 0 1 0-3-3M3 12h16a2 2 0 1 0-2-2M5 16h8a3 3 0 1 1-3 3'],
   'Cuidado automotriz':['Auto','Lavado y acabados','M3 11l3-7h12l3 7v8h-3v-2H6v2H3ZM3 11h18M6 14h2m8 0h2'],
@@ -230,9 +246,9 @@ const secciones = {
   'Productos capilares':['Cabello','Shampoo y acondicionador','M8 3h8v5l2 4v9H6v-9l2-4ZM8 8h8M6 13h12'],
   'Cremas y geles corporales':['Cuidado corporal','Cremas y geles','M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12ZM9 14q0 3 3 3']
 }
-const leerGrupo=()=>Object.keys(secciones).find(k=>'#'+encodeURIComponent(secciones[k][0])===location.hash)||'Todos'
+const leerGrupo=()=>location.hash==='#Hogar'?'Limpieza general':Object.keys(secciones).find(k=>'#'+encodeURIComponent(secciones[k][0])===location.hash)||'Todos'
 const destacados = new Set(["Detergente Max Color","Suavizante Downy Pasión","Cloro 7%","Desengrasante cocina","Jabón lava trastes Salvo","Limpia vidrios","Multiusos Pino","Multiusos Lavanda","Shampoo para manos frutos rojos"])
-const tipo = n => Object.keys(apartados).find(k=>apartados[k].includes(n)) || 'Otros'
+const tipo = n => secciones[Object.keys(apartados).find(k=>apartados[k].includes(n))]?.[0] || 'Otros'
 const tonos = ['#79c8d7','#f2ac56','#568ad2','#61b89c','#6fb6f0','#ac92db','#76b88a','#ec889b','#db86bc']
 
 async function pedir(funcion,datos={}) {
@@ -289,11 +305,11 @@ function Tienda(){
     if(!grupos.has(p.nombre)) grupos.set(p.nombre,[])
     grupos.get(p.nombre).push(p)
   }
-  const consulta=normal(q.trim())
+  const consulta=normal(q.trim())==='hogar'?'limpieza general':normal(q.trim())
   const coincide=n=>normal(n).includes(consulta)
   const pertenece=(n,k)=>k==='Más vendidos'?destacados.has(n):apartados[k]?.includes(n)
   const productos=[...grupos].filter(([n])=>(grupo==='Todos'||pertenece(n,grupo)) &&
-    (coincide(n)||Object.keys(secciones).some(k=>pertenece(n,k)&&(coincide(k)||coincide(secciones[k][0])))))
+    (coincide(n)||Object.keys(secciones).some(k=>pertenece(n,k)&&(coincide(k)||coincide(secciones[k][0])||coincide(secciones[k][1])))))
   const seleccion=(lista||[]).filter(p=>carrito[p.id])
   const importe=p=>Math.round(p.precio*100)*carrito[p.id]
   const total=seleccion.reduce((a,p)=>a+importe(p),0)
