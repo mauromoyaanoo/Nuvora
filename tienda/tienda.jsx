@@ -369,12 +369,26 @@ function Tienda(){
   }
   return <>
     <header><div className="fila ancho"><img width="150" height="50" src="../NUVORA_horizontal_azul.png?v=acentuada" alt="NÚVORA"/>
-      <button className="accion" onClick={()=>dialogo.current.showModal()}>Mi pedido · {piezas}</button></div></header>
+      <button className="accion" onClick={()=>dialogo.current.showModal()}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 7h14l1 14H4L5 7ZM9 10V6a3 3 0 0 1 6 0v4"/></svg>Mi pedido <span>{piezas}</span></button></div></header>
     <main className="ancho">
       {grupo!=='Todos' && <button className="volver" onClick={()=>abrir('Todos')}>← Todas las categorías</button>}
-      <h1 className="tituloTienda">{grupo==='Todos'?'¿Qué buscas hoy?':secciones[grupo][0]}</h1>
-      <div className="fila filtros">
+      {grupo==='Todos'&&!consulta&&<section className="bienvenida">
+        <div>
+          <small>NÚVORA · Guadalajara</small>
+          <h1>Menos plástico,<br/><em>más limpieza.</em></h1>
+          <button className="accion" onClick={()=>abrir('Más vendidos')}>Ver más vendidos　→</button>
+        </div>
+        <div className="coleccion" aria-hidden="true">
+          <Envase nombre="Multiusos Lavanda" medida="1 L"/>
+          <Envase nombre="Detergente Max Color" medida="5 L"/>
+          <Envase nombre="Jabón lava trastes Salvo" medida="1 L"/>
+        </div>
+      </section>}
+      <div className="explorar">
+      <h2 className="tituloTienda">{grupo==='Todos'?(consulta?'Resultados':'Categorías'):secciones[grupo][0]}</h2>
+      <div className="fila filtros"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
         <input type="search" placeholder={grupo==='Todos'?'Buscar en toda la tienda':'Buscar en esta categoría'} aria-label="Buscar producto" value={q} onChange={e=>buscar(e.target.value)}/>
+      </div>
       </div>
       {fallo?<p role="alert">No pudimos cargar el catálogo. <button onClick={()=>location.reload()}>Reintentar</button></p>:!lista?<p>Cargando productos…</p>:grupo==='Todos'&&!consulta?
         <nav className="categorias" aria-label="Categorías">
@@ -392,14 +406,14 @@ function Tienda(){
           <div className="catalogo">{productos.map(([n,ops])=><Producto key={n} nombre={n} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
         :<p>No encontramos productos con ese nombre.</p>}
       {grupo==='Todos'&&!consulta&&<>
-      <section className="portada"><small>Catálogo NÚVORA</small><h2>Menos plástico, más limpieza.</h2>
+      <div className="servicio"><section className="portada">
       <Entregas/></section>
       <section className="reusar">
         <h2>Reutiliza tus envases y paga menos</h2>
         <p>Conserva tus botes de 1 o 5 litros y tu porrón de 20 litros en buen estado y con tapa. Al hacer tu pedido, marca que los entregarás para rellenado y recibirás un mejor precio.</p>
-      </section>
+      </section></div>
       </>}
-      <p>Precios en MXN. Imágenes ilustrativas. Disponibilidad por confirmar. Gracias por elegir NÚVORA.</p>
+      <p className="pie">Precios en MXN. Imágenes ilustrativas. Disponibilidad por confirmar. Gracias por elegir NÚVORA.</p>
     </main>
     {piezas>0&&<button className="flotante accion" aria-live="polite" onClick={()=>dialogo.current.showModal()}>Ver pedido · {piezas}　 {mx(total)} →</button>}
     <dialog ref={dialogo} aria-label="Mi pedido" onCancel={e=>{if(enviando)e.preventDefault()}} onClose={()=>{if(confirmado) reusar(false);confirmar('')}}>
