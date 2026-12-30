@@ -305,6 +305,24 @@ function volumen(seleccion,carrito,auto){
   return {nombre:auto?'Automotriz':'General',escalas,litros,tasa,ahorro:Math.round(base*tasa/100),siguiente:escalas.find(([min])=>min>litros)}
 }
 
+function PortadaAuto(){
+  const video=useRef(null)
+  const [pausa,pausar]=useState(true)
+  const [fallo,fallar]=useState(false)
+  const boton={background:'#07192eda',color:'white',border:'1px solid #ffffff70',borderRadius:32,padding:'8px 16px',fontSize:15}
+  if(fallo)return null
+  return <div style={{position:'relative',aspectRatio:'16/9',borderRadius:20,overflow:'hidden',background:'#07192e',marginBottom:16}}>
+    <video ref={video} muted loop playsInline autoPlay={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+      style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'}}
+      onError={()=>fallar(true)} onPlay={()=>pausar(false)} onPause={()=>pausar(true)}
+      aria-label="Lavado con shampoo con cera NÚVORA" src="../auto12.mp4"/>
+    <div style={{position:'absolute',bottom:12,left:12,right:12,display:'flex',justifyContent:'space-between'}}>
+      <button style={boton} onClick={()=>document.querySelector('.catalogo')?.scrollIntoView({block:'start'})}>Ver productos ↓</button>
+      <button style={boton} aria-label={pausa?'Reproducir video':'Pausar video'} onClick={()=>pausa?video.current.play().catch(()=>pausar(true)):video.current.pause()}>{pausa?'▶':'Ⅱ'}</button>
+    </div>
+  </div>
+}
+
 function Producto({nombre,opciones,agregar}) {
   const [pos,cambiar]=useState(0)
   const p=opciones[pos]
@@ -409,6 +427,7 @@ function Tienda(){
         <input type="search" placeholder={grupo==='Todos'?'Buscar en toda la tienda':'Buscar en esta categoría'} aria-label="Buscar producto" value={q} onChange={e=>buscar(e.target.value)}/>
       </div>
       </div>
+      {esAuto&&!consulta&&lista&&<PortadaAuto/>}
       {!consulta&&<details key={grupo} open={esAuto} style={{background:'#122f47',color:'#fff',borderRadius:20,padding:'clamp(16px,4vw,32px)',marginBottom:24}}>
         <summary style={{cursor:'pointer',fontWeight:600,color:'#adede1'}}>
           {esAuto?'Equipa tu autolavado · Hasta 10% de descuento':'Mayoreo general desde 80 L · Hasta 12% de descuento'}
@@ -436,7 +455,7 @@ function Tienda(){
           })}
         </nav>
         :productos.length?
-          <div className="catalogo">{productos.map(([n,ops])=><Producto key={n} nombre={n} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
+          <div className="catalogo" style={{scrollMarginTop:88}}>{productos.map(([n,ops])=><Producto key={n} nombre={n} opciones={[...ops].sort((a,b)=>parseInt(a.presentacion)-parseInt(b.presentacion))} agregar={agregar}/>)}</div>
         :<p>No encontramos productos con ese nombre.</p>}
       {grupo==='Todos'&&!consulta&&<>
       <div className="servicio"><section className="portada">
