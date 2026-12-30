@@ -66,8 +66,7 @@ function Entrada({breve: corta=false}) {
   if (!visible) return null
   return <div aria-hidden="true" className={breve ? 'entrada breve' : 'entrada'}
     onAnimationEnd={e => { if (e.target === e.currentTarget) mostrar(false) }}>
-    <video muted playsInline autoPlay src="./tela.mp4" />
-    <img src="./NUVORA_horizontal_azul.png?v=acentuada" alt="" />
+    <Marca chica />
   </div>
 }
 

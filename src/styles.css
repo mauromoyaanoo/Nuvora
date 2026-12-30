@@ -38,15 +38,15 @@ nav,.login form,.aviso,.vacio,.prod-grupo,.prod-nuevo{
 @media (prefers-reduced-motion:no-preference){
   .entrada{
     --tiempo:2.9s;position:fixed;inset:0;z-index:100;display:grid;place-items:center;
-    background:#edf3f6;animation:fundirTela var(--tiempo) ease-in-out both
+    background:#edf3f6;animation:fundirFondo var(--tiempo) ease-in-out both
   }
-  .entrada video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .entrada img{position:relative;width:min(73vw,480px);animation:fundirMarca var(--tiempo) ease-in-out both}
+  @media (prefers-color-scheme:dark){.entrada{background:#101820}}
+  .entrada .marca.chica{position:relative;width:min(73vw,480px);animation:fundirMarca var(--tiempo) ease-in-out both}
   .entrada.breve{--tiempo:.65s;pointer-events:none;animation-name:fundirSeccion}
-  .entrada.breve img{width:min(55vw,320px)}
+  .entrada.breve .marca.chica{width:min(55vw,320px)}
   .login:focus-within .entrada{display:none}
 }
-@keyframes fundirTela{0%,76%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes fundirFondo{0%,76%{opacity:1}100%{opacity:0;visibility:hidden}}
 @keyframes fundirMarca{0%,100%{opacity:0}30%,64%{opacity:1}}
 @keyframes fundirSeccion{0%,100%{opacity:0}32%,54%{opacity:1}}
 
