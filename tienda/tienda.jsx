@@ -305,22 +305,19 @@ function volumen(seleccion,carrito,auto){
   return {nombre:auto?'Automotriz':'General',escalas,litros,tasa,ahorro:Math.round(base*tasa/100),siguiente:escalas.find(([min])=>min>litros)}
 }
 
-function PortadaAuto(){
+function FondoTienda({auto}){
   const video=useRef(null)
   const [pausa,pausar]=useState(true)
   const [fallo,fallar]=useState(false)
-  const boton={background:'#07192eda',color:'white',border:'1px solid #ffffff70',borderRadius:32,padding:'8px 16px',fontSize:15}
   if(fallo)return null
-  return <div style={{position:'relative',aspectRatio:'16/9',borderRadius:20,overflow:'hidden',background:'#07192e',marginBottom:16}}>
-    <video ref={video} muted loop playsInline autoPlay={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
-      style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'}}
-      onError={()=>fallar(true)} onPlay={()=>pausar(false)} onPause={()=>pausar(true)}
-      aria-label="Lavado con shampoo con cera NÚVORA" src="../auto12.mp4"/>
-    <div style={{position:'absolute',bottom:12,left:12,right:12,display:'flex',justifyContent:'space-between'}}>
-      <button style={boton} onClick={()=>document.querySelector('.catalogo')?.scrollIntoView({block:'start'})}>Ver productos ↓</button>
-      <button style={boton} aria-label={pausa?'Reproducir video':'Pausar video'} onClick={()=>pausa?video.current.play().catch(()=>pausar(true)):video.current.pause()}>{pausa?'▶':'Ⅱ'}</button>
+  return <>
+    <div className="fondoTienda" aria-hidden="true">
+      <video ref={video} muted loop playsInline autoPlay={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+        onError={()=>fallar(true)} onPlay={()=>pausar(false)} onPause={()=>pausar(true)}
+        src={auto?'../auto12.mp4':'../hogar18.mp4'}/>
     </div>
-  </div>
+    <button className="controlFondo" aria-label={pausa?'Reproducir video':'Pausar video'} onClick={()=>pausa?video.current.play().catch(()=>pausar(true)):video.current.pause()}>{pausa?'▶':'Ⅱ'}</button>
+  </>
 }
 
 function Producto({nombre,opciones,agregar}) {
@@ -408,6 +405,7 @@ function Tienda(){
     <header><div className="fila ancho"><img width="150" height="50" src="../NUVORA_horizontal_azul.png?v=acentuada" alt="NÚVORA"/>
       <button className="accion" onClick={()=>dialogo.current.showModal()}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 7h14l1 14H4L5 7ZM9 10V6a3 3 0 0 1 6 0v4"/></svg>Mi pedido <span>{piezas}</span></button></div></header>
     <main className="ancho">
+      {(grupo==='Todos'||esAuto)&&!consulta&&<FondoTienda key={grupo} auto={esAuto}/>} 
       {grupo!=='Todos' && <button className="volver" onClick={()=>abrir('Todos')}>← Todas las categorías</button>}
       {grupo==='Todos'&&!consulta&&<section className="bienvenida">
         <div>
@@ -415,11 +413,7 @@ function Tienda(){
           <h1>Menos plástico,<br/><em>más limpieza.</em></h1>
           <button className="accion" onClick={()=>abrir('Más vendidos')}>Ver más vendidos　→</button>
         </div>
-        <div className="coleccion" aria-hidden="true">
-          <Envase nombre="Multiusos Lavanda" medida="1 L"/>
-          <Envase nombre="Detergente Max Color" medida="5 L"/>
-          <Envase nombre="Jabón lava trastes Salvo" medida="1 L"/>
-        </div>
+
       </section>}
       <div className="explorar">
       <h2 className="tituloTienda">{grupo==='Todos'?(consulta?'Resultados':'Categorías'):secciones[grupo][0]}</h2>
@@ -427,7 +421,7 @@ function Tienda(){
         <input type="search" placeholder={grupo==='Todos'?'Buscar en toda la tienda':'Buscar en esta categoría'} aria-label="Buscar producto" value={q} onChange={e=>buscar(e.target.value)}/>
       </div>
       </div>
-      {esAuto&&!consulta&&lista&&<PortadaAuto/>}
+
       {!consulta&&<details key={grupo} open={esAuto} style={{background:'#122f47',color:'#fff',borderRadius:20,padding:'clamp(16px,4vw,32px)',marginBottom:24}}>
         <summary style={{cursor:'pointer',fontWeight:600,color:'#adede1'}}>
           {esAuto?'Equipa tu autolavado · Hasta 10% de descuento':'Mayoreo general desde 80 L · Hasta 12% de descuento'}

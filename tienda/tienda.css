@@ -193,3 +193,24 @@ header .accion span{background:#85abc54d;min-width:24px;border-radius:16px;font-
  .servicio{grid-template-columns:1fr}
  header .accion{font-size:14px;gap:7px}
 }
+
+main:has(.fondoTienda){position:relative;isolation:isolate}
+.fondoTienda,.fondoTienda::after{position:fixed;inset:0;pointer-events:none}
+.fondoTienda{z-index:-1;background:#f5f8f8}
+.fondoTienda video{width:100%;height:100%;object-fit:cover}
+.fondoTienda::after{content:"";background:linear-gradient(90deg,#f5f8f8e6,transparent 65%),linear-gradient(transparent 28%,#f5f8f8c7 74%)}
+main:has(.fondoTienda) .bienvenida{background:transparent;padding-inline:0;min-height:clamp(260px,43svh,460px);color:#092640}
+main:has(.fondoTienda) .bienvenida :is(small,em){color:#154855}
+main:has(.fondoTienda) .volver{color:#092640}
+main:has(.fondoTienda) .volver+.explorar{min-height:30svh;justify-content:space-between;align-content:center}
+.controlFondo{position:absolute;z-index:1;right:0;top:20px;border-radius:50%;width:44px;height:44px;padding:0;background:#07192ecf;color:white;border:1px solid #fff9}
+@media(max-width:700px){
+ .fondoTienda video{object-position:58% center}
+ .fondoTienda::after{background:linear-gradient(90deg,#f5f8f8cc,transparent 95%),linear-gradient(transparent 22%,#f5f8f8eb 66%)}
+}
+@media(prefers-color-scheme:dark){
+ .fondoTienda{background:#101820}
+ .fondoTienda::after{background:linear-gradient(90deg,#07192ee6,transparent 85%),linear-gradient(transparent 25%,#101820e6 72%)}
+ main:has(.fondoTienda) :is(.bienvenida,.volver){color:white}
+ main:has(.fondoTienda) .bienvenida :is(small,em){color:#bcf2ef}
+}
