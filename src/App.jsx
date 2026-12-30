@@ -60,8 +60,15 @@ const Marca = ({ chica }) => {
   )
 }
 
-function Entrada() {
-  return <div aria-hidden="true" className="entrada"><Marca chica /></div>
+function Entrada({breve: corta=false}) {
+  const [breve] = useState(corta)
+  const [visible, mostrar] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if (!visible) return null
+  return <div aria-hidden="true" className={breve ? 'entrada breve' : 'entrada'}
+    onAnimationEnd={e => { if (e.target === e.currentTarget) mostrar(false) }}>
+    <video muted playsInline autoPlay src="./tela.mp4" />
+    <img src="./NUVORA_horizontal_azul.png?v=acentuada" alt="" />
+  </div>
 }
 
 function Login() {
@@ -97,6 +104,8 @@ function Panel({usuario}) {
   const principal = ['hoy','inicio','ventas','pedidos','finanzas'].includes(config.inicio) ? config.inicio : 'hoy'
   const menu = useRef(null)
   const inicio = useRef(null)
+  const iniciado = useRef(false)
+  useEffect(() => { iniciado.current = true }, [])
   function abrirMenu() {
     menu.current.showModal()
     menu.current.scrollTop = 0
@@ -160,7 +169,7 @@ function Panel({usuario}) {
     <div className="panel" onTouchStart={e => {
       inicio.current = e.touches.length === 1 && !e.target.closest('input,select,textarea,.tabla-reporte,.apariencia,.hoy>header') ? e.touches[0] : null
     }} onTouchMove={deslizar} onTouchEnd={deslizar} onTouchCancel={() => { inicio.current = null }}>
-      <Entrada />
+      <Entrada key={id} breve={iniciado.current} />
       <nav aria-label="Secciones">
         <Marca chica />
         <ul>{grupos.map(enlaces)}</ul>
