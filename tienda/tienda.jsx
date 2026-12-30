@@ -405,7 +405,7 @@ function Tienda(){
     <header><div className="fila ancho"><img width="150" height="50" src="../NUVORA_horizontal_azul.png?v=acentuada" alt="NÚVORA"/>
       <button className="accion" onClick={()=>dialogo.current.showModal()}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 7h14l1 14H4L5 7ZM9 10V6a3 3 0 0 1 6 0v4"/></svg>Mi pedido <span>{piezas}</span></button></div></header>
     <main className="ancho">
-      {(grupo==='Todos'||esAuto)&&!consulta&&<FondoTienda key={grupo} auto={esAuto}/>} 
+      {(grupo==='Todos'||esAuto)&&!consulta&&<FondoTienda key={'fondo-'+grupo} auto={esAuto}/>} 
       {grupo!=='Todos' && <button className="volver" onClick={()=>abrir('Todos')}>← Todas las categorías</button>}
       {grupo==='Todos'&&!consulta&&<section className="bienvenida">
         <div>
@@ -426,14 +426,14 @@ function Tienda(){
         <summary style={{cursor:'pointer',fontWeight:600,color:'#adede1'}}>
           {esAuto?'Equipa tu autolavado · Hasta 10% de descuento':'Mayoreo general desde 80 L · Hasta 12% de descuento'}
         </summary>
-        <p>{esAuto?'Combina dos porrones de shampoo, desengrasante o gel para llantas y solicita hasta 3% desde 40 L.':'Surtir tu negocio puede costarte menos. Combina cuatro porrones de limpieza, lavandería o cocina para solicitar hasta 3% desde 80 L.'}</p>
-        <p>Solo cuentan porrones de 20 L. Automotriz y General suman litros por separado.</p>
+        <p style={{color:'white'}}>{esAuto?'Combina dos porrones de shampoo, desengrasante o gel para llantas y solicita hasta 3% desde 40 L.':'Surtir tu negocio puede costarte menos. Combina cuatro porrones de limpieza, lavandería o cocina para solicitar hasta 3% desde 80 L.'}</p>
+        <p style={{color:'white'}}>Solo cuentan porrones de 20 L. Automotriz y General suman litros por separado.</p>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(125px,100%),1fr))',gap:8}}>
           {escalas.map(([min,pct])=><div key={min} style={{padding:12,borderRadius:12,background:tasa===pct?'#adede1':'#20455f',color:tasa===pct?'#122f47':'white'}}>
             Desde {min} L<br/><b style={{fontSize:20}}>Hasta {pct}%</b>
           </div>)}
         </div>
-        <p aria-live="polite">{litros} L en tu pedido. {siguiente?'Suma '+(siguiente[0]-litros)+' L para solicitar hasta '+siguiente[1]+'%.':'Ya puedes solicitar el descuento máximo.'}</p>
+        <p style={{color:'white'}} aria-live="polite">{litros} L en tu pedido. {siguiente?'Suma '+(siguiente[0]-litros)+' L para solicitar hasta '+siguiente[1]+'%.':'Ya puedes solicitar el descuento máximo.'}</p>
         <small style={{color:'#d3e6ee'}}>Una sola entrega y pago de contado. El descuento depende de los productos elegidos y se confirma antes del pago. No se acumula con rellenado.</small>
       </details>}
       {fallo?<p role="alert">No pudimos cargar el catálogo. <button onClick={()=>location.reload()}>Reintentar</button></p>:!lista?<p>Cargando productos…</p>:grupo==='Todos'&&!consulta?
