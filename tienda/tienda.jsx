@@ -241,7 +241,7 @@ const secciones = {
   'Detergentes para ropa líquidos':['Detergentes','Lavado y planchado','M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z'],
   'Suavizante de tela para ropa':['Suavizantes','Cuidado de telas','M4 20 17 7M7 17C1 10 11 2 21 3c1 10-6 18-14 14ZM12 12h6'],
   'Aromatizantes ambientales':['Aromatizantes','Fragancias para espacios','M2 8h12a3 3 0 1 0-3-3M3 12h16a2 2 0 1 0-2-2M5 16h8a3 3 0 1 1-3 3'],
-  'Cuidado automotriz':['Auto','Lavado y acabados','M3 11l3-7h12l3 7v8h-3v-2H6v2H3ZM3 11h18M6 14h2m8 0h2'],
+  'Cuidado automotriz':['Auto','Mayoreo desde 40 L · Hasta 8%','M3 11l3-7h12l3 7v8h-3v-2H6v2H3ZM3 11h18M6 14h2m8 0h2'],
   'Shampoos y gel para manos antibacteriales':['Manos','Jabón y gel','M9 8h6l3 4v9H6v-9ZM12 8V3M8 3h9l2 2M10 15h4'],
   'Productos capilares':['Cabello','Shampoo y acondicionador','M8 3h8v5l2 4v9H6v-9l2-4ZM8 8h8M6 13h12'],
   'Cremas y geles corporales':['Cuidado corporal','Cremas y geles','M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12ZM9 14q0 3 3 3']
@@ -289,6 +289,18 @@ async function pedir(funcion,datos={}) {
   const respuesta=await r.json()
   if(!r.ok) throw new Error(respuesta.message)
   return respuesta
+}
+
+const escalasAuto=[[40,2],[80,4],[120,6],[200,8]]
+function volumenAuto(seleccion,carrito){
+  let litros=0,base=0
+  for(const p of seleccion){
+    if(p.presentacion!=='20 L'||!apartados['Cuidado automotriz'].includes(p.nombre))continue
+    litros+=20*carrito[p.id]
+    base+=Math.round(p.precio*100)*carrito[p.id]
+  }
+  const tasa=escalasAuto.reduce((t,[min,pct])=>litros>=min?pct:t,0)
+  return {litros,tasa,ahorro:Math.round(base*tasa/100),siguiente:escalasAuto.find(([min])=>min>litros)}
 }
 
 function Producto({nombre,opciones,agregar}) {
@@ -341,6 +353,7 @@ function Tienda(){
   const seleccion=(lista||[]).filter(p=>carrito[p.id])
   const importe=p=>Math.round(p.precio*100)*carrito[p.id]
   const total=seleccion.reduce((a,p)=>a+importe(p),0)
+  const {litros,tasa,ahorro,siguiente}=volumenAuto(seleccion,carrito)
   const piezas=seleccion.reduce((a,p)=>a+carrito[p.id],0)
   function agregar(id,n){
     if(enviando)return
@@ -390,6 +403,18 @@ function Tienda(){
         <input type="search" placeholder={grupo==='Todos'?'Buscar en toda la tienda':'Buscar en esta categoría'} aria-label="Buscar producto" value={q} onChange={e=>buscar(e.target.value)}/>
       </div>
       </div>
+      {grupo==='Cuidado automotriz'&&!consulta&&<section style={{background:'#122f47',color:'#fff',borderRadius:20,padding:'clamp(16px,4vw,32px)',marginBottom:24}}>
+        <b style={{color:'#95e1d6',fontSize:13,letterSpacing:2}}>MAYOREO AUTOMOTRIZ</b>
+        <h2 style={{color:'inherit',margin:'8px 0'}}>Equipa tu autolavado y ahorra hasta 8%</h2>
+        <p>Combina porrones de 20 L de esta sección. Por ejemplo, uno de shampoo con cera y otro de desengrasante ya suman 40 L.</p>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(125px,100%),1fr))',gap:8}}>
+          {escalasAuto.map(([min,pct])=><div key={min} style={{padding:12,borderRadius:12,background:tasa===pct?'#adede1':'#20455f',color:tasa===pct?'#122f47':'white'}}>
+            Desde {min} L<br/><b style={{fontSize:20}}>Hasta {pct}%</b>
+          </div>)}
+        </div>
+        <p aria-live="polite">{litros} L en tu pedido. {siguiente?'Suma '+(siguiente[0]-litros)+' L para solicitar hasta '+siguiente[1]+'%.':'Ya puedes solicitar el descuento máximo.'}</p>
+        <small style={{color:'#d3e6ee'}}>Una sola entrega y pago de contado. El descuento depende de los productos elegidos y se confirma antes del pago. No se acumula con rellenado.</small>
+      </section>}
       {fallo?<p role="alert">No pudimos cargar el catálogo. <button onClick={()=>location.reload()}>Reintentar</button></p>:!lista?<p>Cargando productos…</p>:grupo==='Todos'&&!consulta?
         <nav className="categorias" aria-label="Categorías">
           {Object.entries(secciones).map(([clave,[titulo,descripcion,trazo]])=>{
@@ -415,7 +440,7 @@ function Tienda(){
       </>}
       <p className="pie">Precios en MXN. Imágenes ilustrativas. Disponibilidad por confirmar. Gracias por elegir NÚVORA.</p>
     </main>
-    {piezas>0&&<button className="flotante accion" aria-live="polite" onClick={()=>dialogo.current.showModal()}>Ver pedido · {piezas}　 {mx(total)} →</button>}
+    {piezas>0&&<button className="flotante accion" aria-live="polite" onClick={()=>dialogo.current.showModal()}>Ver pedido · {piezas}　 {tasa?'Hasta '+tasa+'% en Auto':mx(total)} →</button>}
     <dialog ref={dialogo} aria-label="Mi pedido" onCancel={e=>{if(enviando)e.preventDefault()}} onClose={()=>{if(confirmado) reusar(false);confirmar('')}}>
       <div className="fila"><h2>{confirmado?'Pedido recibido':'Mi pedido'}</h2><button disabled={enviando} onClick={()=>dialogo.current.close()}>Cerrar</button></div>
       {confirmado?<div role="status"><h3>Referencia {confirmado}</h3><p>Gracias por elegir NÚVORA. Recibimos tu solicitud y te contactaremos para acordar la entrega y el pago.</p>{rellenado && <p>Registramos tu solicitud de rellenado. Ten listos tus envases con tapa para confirmar el precio especial.</p>}</div>:
@@ -430,7 +455,13 @@ function Tienda(){
             <label><input type="checkbox" checked={rellenado} onChange={e=>reusar(e.target.checked)}/>Entregaré mis envases para rellenado</label>
             <p>Trae tus botes de 1 o 5 L o tu porrón de 20 L en buen estado y con tapa. Te confirmaremos el precio especial antes de la entrega.</p>
           </div>
-          <h3 className="fila">{rellenado?'Total antes del descuento':'Total de productos'} <span>{mx(total)}</span></h3>
+          <h3 className="fila">{tasa?'Total de lista':rellenado?'Total antes del descuento':'Total de productos'} <span>{mx(total)}</span></h3>
+          {litros>0&&<div aria-live="polite" style={{padding:14,border:'1px solid #7ea7b8',borderRadius:14}}>
+            <b>Mayoreo automotriz · {litros} L</b>
+            {tasa>0?<><p>Ahorro posible de hasta {mx(ahorro)} ({tasa}% sobre los porrones de Auto de 20 L).</p>
+              <b>Con el descuento máximo pagarías {mx(total-ahorro)} por los productos.</b>
+              <p>Recibiremos tu solicitud a precio de lista y te confirmaremos el descuento según los productos antes del pago. Una sola entrega y pago de contado. No acumulable con rellenado.</p></>:<p>Agrega otro porrón de Auto de 20 L para solicitar hasta 2% de descuento.</p>}
+          </div>}
           <label>Nombre<input required name="cliente_web" autoComplete="name" minLength="2" maxLength="90"/></label>
           <label>Celular de 10 dígitos<input required name="telefono" type="tel" autoComplete="tel-national" pattern="[0-9]{10}" maxLength="10" inputMode="numeric"/></label>
           <Entregas/>
@@ -443,7 +474,7 @@ function Tienda(){
           <label>Dirección de entrega (opcional)<input name="direccion" autoComplete="street-address" maxLength="240"/></label>
           <p>Usaremos tus datos para atender tu pedido. No se realiza ningún cargo en línea. Confirmaremos disponibilidad y, si aplica, el costo del envío antes de entregar.</p>
           {error&&<p role="alert">{error}</p>}
-          <button className="accion comprar">{enviando?'Enviando…':rellenado?'Comprar con rellenado':'Comprar · '+mx(total)}</button>
+          <button className="accion comprar">{enviando?'Enviando…':tasa?'Solicitar cotización':rellenado?'Comprar con rellenado':'Comprar · '+mx(total)}</button>
         </fieldset>
       </form>}
     </dialog>
